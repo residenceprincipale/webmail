@@ -3,6 +3,14 @@
 Gmail-style interface for any IMAP/SMTP mailbox, with real read/write.
 OVH presets ship as defaults; any provider works via environment variables.
 
+## Screenshots
+
+![Inbox with folders, search and message list](docs/screenshots/inbox.png)
+
+![Reading a message](docs/screenshots/message.png)
+
+![Compose window](docs/screenshots/compose.png)
+
 ## Install
 
 Prerequisites: Docker + Compose plugin, or Bun 1+ for local dev.
