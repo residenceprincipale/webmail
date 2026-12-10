@@ -7,10 +7,12 @@ export function useI18n() {
 
   if (import.meta.client && !wired) {
     wired = true;
-    let saved: string | null;
-    try { saved = localStorage.getItem("webmail-locale"); } catch { saved = null; }
-    if (saved === "fr" || saved === "en") locale.value = saved;
-    watch(locale, (v) => { try { localStorage.setItem("webmail-locale", v); } catch { return; } });
+    effectScope(true).run(() => {
+      let saved: string | null;
+      try { saved = localStorage.getItem("webmail-locale"); } catch { saved = null; }
+      if (saved === "fr" || saved === "en") locale.value = saved;
+      watch(locale, (v) => { try { localStorage.setItem("webmail-locale", v); } catch { return; } });
+    });
   }
 
   const t = (key: TKey): string => STRINGS[locale.value][key];

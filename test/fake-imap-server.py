@@ -11,6 +11,7 @@ import ssl
 import sys
 import threading
 import pathlib
+import signal
 
 HOST = "127.0.0.1"
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 9143
@@ -19,11 +20,11 @@ CREDS = "imaptest@example.com:supersecret123456"
 B = chr(92)
 
 MAILBOXES = [
-    ("INBOX", B + "\Inbox"),
-    ("Sent", B + "\Sent"),
-    ("Drafts", B + "\Drafts"),
-    ("Archive", B + "\Archive"),
-    ("Trash", B + "\Trash"),
+    ("INBOX", r"\Inbox"),
+    ("Sent", r"\Sent"),
+    ("Drafts", r"\Drafts"),
+    ("Archive", r"\Archive"),
+    ("Trash", r"\Trash"),
 ]
 
 MSG_1 = (
@@ -163,9 +164,20 @@ class Handler:
         elif not self.authenticated:
             self.send(f"{tag} NO not authenticated")
 
+        elif cmd == "CREATE":
+            name = rest.strip().strip('"')
+            if not any(p == name for p, _ in MAILBOXES):
+                MAILBOXES.append((name, ""))
+            print("CREATE", name, file=sys.stderr, flush=True)
+            self.send(f"{tag} OK CREATE done")
+
+        elif cmd == "LIST" and rest.strip() == '"" ""':
+            self.send(r'* LIST (\Noselect) "." ""')
+            self.send(f"{tag} OK LIST done")
+
         elif cmd == "LIST":
             for path, special in MAILBOXES:
-                attrs = "HasNoChildren " + special if special else "HasNoChildren"
+                attrs = r"\HasNoChildren " + special if special else r"\HasNoChildren"
                 self.send(f'* LIST ({attrs}) "." "{path}"')
             self.send(f"{tag} OK LIST done")
 
@@ -202,6 +214,7 @@ class Handler:
             elif sub in ("STORE",):
                 self.do_store(tag, after)
             elif sub in ("MOVE", "COPY"):
+                print("UID", sub, after, file=sys.stderr, flush=True)
                 self.send(f"{tag} OK UID {sub} done")
             else:
                 self.send(f"{tag} OK UID {sub} unhandled")
@@ -235,6 +248,7 @@ class Handler:
             a, b = token.split(":", 1)
             lo = 1 if a == "*" else int(a)
             hi = len(MESSAGES) if b == "*" else int(b)
+            lo, hi = min(lo, hi), max(lo, hi)
             selected = MESSAGES[lo - 1 : hi]
             return [m["uid"] for m in selected], selected
         try:
@@ -272,14 +286,14 @@ class Handler:
                 items.append(f"ENVELOPE {m['envelope']}")
             if "BODYSTRUCTURE" in wants:
                 items.append('BODYSTRUCTURE ("text" "html" ("charset" "utf-8") NIL NIL "7bit" '
-                             f'{len(m["raw"])} {len(m["raw"].splitlines())}))')
+                             f'{len(m["raw"])} {len(m["raw"].splitlines())})')
             if "INTERNALDATE" in wants:
                 items.append('INTERNALDATE "10-Jan-2026 09:14:00 +0100"')
             if "RFC822.SIZE" in wants:
                 items.append(f"RFC822.SIZE {len(m['raw'])}")
             if "BODY[]" in wants or "BODY.PEEK[]" in wants or "RFC822" in wants:
                 items.append(f"BODY[] {self.literal(m['raw']).decode()}")
-            self.send(f"* {MESSAGES.index(m) + 1} FETCH (" + ", ".join(items) + ")")
+            self.send(f"* {MESSAGES.index(m) + 1} FETCH (" + " ".join(items) + ")")
         self.send(f"{tag} OK UID FETCH done")
 
     def do_fetch(self, tag, rest):
@@ -300,14 +314,14 @@ class Handler:
                 items.append(f"ENVELOPE {m['envelope']}")
             if "BODYSTRUCTURE" in wants:
                 items.append('BODYSTRUCTURE ("text" "html" ("charset" "utf-8") NIL NIL "7bit" '
-                             f'{len(m["raw"])} {len(m["raw"].splitlines())}))')
+                             f'{len(m["raw"])} {len(m["raw"].splitlines())})')
             if "INTERNALDATE" in wants:
                 items.append('INTERNALDATE "10-Jan-2026 09:14:00 +0100"')
             if "RFC822.SIZE" in wants:
                 items.append(f"RFC822.SIZE {len(m['raw'])}")
             if "BODY[]" in wants or "BODY.PEEK[]" in wants or "RFC822" in wants:
                 items.append(f"BODY[] {self.literal(m['raw']).decode()}")
-            self.send(f"* {MESSAGES.index(m) + 1} FETCH (" + ", ".join(items) + ")")
+            self.send(f"* {MESSAGES.index(m) + 1} FETCH (" + " ".join(items) + ")")
         self.send(f"{tag} OK FETCH done")
 
     @staticmethod
@@ -378,7 +392,28 @@ def serve(conn, addr):
             pass
 
 
+def deliver_new_mail(*_):
+    uid = max(STATE["uids"]) + 1
+    raw = (
+        "From: Client Important <vip@example.com>\r\n"
+        "To: imaptest@example.com\r\n"
+        f"Subject: Commande urgente {uid}\r\n"
+        "Date: Sun, 11 Jan 2026 10:00:00 +0100\r\n"
+        f"Message-ID: <msg{uid}@example.com>\r\n"
+        "Content-Type: text/plain; charset=utf-8\r\n\r\nBonjour."
+    )
+    MESSAGES.insert(0, {
+        "uid": uid,
+        "raw": raw.encode(),
+        "flags": [],
+        "envelope": envelope("Sun, 11 Jan 2026 10:00:00 +0100", f"Commande urgente {uid}", "bob"),
+    })
+    STATE["uids"].insert(0, uid)
+    print("DELIVERED", uid, file=sys.stderr, flush=True)
+
+
 def main():
+    signal.signal(signal.SIGUSR1, deliver_new_mail)
     if not pathlib.Path("/tmp/imapserver.crt").exists():
         raise SystemExit("missing /tmp/imapserver.crt, run openssl first")
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)

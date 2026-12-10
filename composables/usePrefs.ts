@@ -31,12 +31,14 @@ export function usePrefs() {
   const animations = useState<boolean>("wm-anim", () => true);
   const notify = useState<boolean>("wm-notify", () => false);
 
-  const themes = computed(() => [...BUILTIN_THEMES, ...customThemes.value]);
-  const resolved = computed<ThemeDef | null>(() => {
+  const allThemes = () => [...BUILTIN_THEMES, ...customThemes.value];
+  const resolve = (): ThemeDef | null => {
     if (preview.value) return preview.value;
-    if (theme.value === "system") return systemDark.value ? (themes.value.find((t) => t.id === "dark") ?? null) : null;
-    return themes.value.find((t) => t.id === theme.value) ?? null;
-  });
+    if (theme.value === "system") return systemDark.value ? (allThemes().find((t) => t.id === "dark") ?? null) : null;
+    return allThemes().find((t) => t.id === theme.value) ?? null;
+  };
+  const themes = computed(allThemes);
+  const resolved = computed(resolve);
   const dark = computed({
     get: () => resolved.value?.dark ?? false,
     set: (v: boolean) => { theme.value = v ? "dark" : "light"; },
@@ -44,36 +46,38 @@ export function usePrefs() {
 
   if (import.meta.client && !wired) {
     wired = true;
-    customThemes.value = loadCustom();
-    theme.value = store.get("webmail-theme") ?? "light";
-    sounds.value = store.get("webmail-sounds") !== "off";
-    animations.value = store.get("webmail-anim") !== "off";
-    notify.value = store.get("webmail-notify") === "on" && "Notification" in window && Notification.permission === "granted";
+    effectScope(true).run(() => {
+      customThemes.value = loadCustom();
+      theme.value = store.get("webmail-theme") ?? "light";
+      sounds.value = store.get("webmail-sounds") !== "off";
+      animations.value = store.get("webmail-anim") !== "off";
+      notify.value = store.get("webmail-notify") === "on" && "Notification" in window && Notification.permission === "granted";
 
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    systemDark.value = mq.matches;
-    mq.addEventListener("change", (e) => { systemDark.value = e.matches; });
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      systemDark.value = mq.matches;
+      mq.addEventListener("change", (e) => { systemDark.value = e.matches; });
 
-    watch(theme, (v) => store.set("webmail-theme", v));
-    watch(customThemes, (v) => store.set("webmail-custom-themes", JSON.stringify(v)), { deep: true });
-    watch(
-      resolved,
-      (v) => {
-        applyTheme(document.documentElement, v);
-        if (!preview.value) store.set("webmail-theme-applied", JSON.stringify(v));
-      },
-      { immediate: true, deep: true },
-    );
-    watch(sounds, (v) => store.set("webmail-sounds", v ? "on" : "off"));
-    watch(
-      animations,
-      (v) => {
-        document.documentElement.classList.toggle("no-anim", !v);
-        store.set("webmail-anim", v ? "on" : "off");
-      },
-      { immediate: true },
-    );
-    watch(notify, (v) => store.set("webmail-notify", v ? "on" : "off"));
+      watch(theme, (v) => store.set("webmail-theme", v));
+      watch(customThemes, (v) => store.set("webmail-custom-themes", JSON.stringify(v)), { deep: true });
+      watch(
+        resolve,
+        (v) => {
+          applyTheme(document.documentElement, v);
+          if (!preview.value) store.set("webmail-theme-applied", JSON.stringify(v));
+        },
+        { immediate: true, deep: true },
+      );
+      watch(sounds, (v) => store.set("webmail-sounds", v ? "on" : "off"));
+      watch(
+        animations,
+        (v) => {
+          document.documentElement.classList.toggle("no-anim", !v);
+          store.set("webmail-anim", v ? "on" : "off");
+        },
+        { immediate: true },
+      );
+      watch(notify, (v) => store.set("webmail-notify", v ? "on" : "off"));
+    });
   }
 
   function saveCustomTheme(t: ThemeDef) {
