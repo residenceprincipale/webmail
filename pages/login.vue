@@ -21,7 +21,9 @@
           {{ t("emailLabel") }}
           <input
             v-model="login"
-            type="email"
+            type="text"
+            inputmode="email"
+            autocapitalize="off"
             required
             autocomplete="username"
             class="w-full rounded border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-black focus:ring-1 focus:ring-black"

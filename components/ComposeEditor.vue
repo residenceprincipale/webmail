@@ -68,7 +68,9 @@
           {{ t("replyToLabel") }}
           <input
             v-model="replyTo"
-            type="email"
+            type="text"
+            inputmode="email"
+            autocapitalize="off"
             :placeholder="login"
             class="mt-1 w-full rounded border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-black"
           >
