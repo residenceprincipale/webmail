@@ -305,8 +305,9 @@
           </div>
           <ul v-else :key="selected ?? ''" class="wm-fade divide-y divide-neutral-300">
             <MessageRow
-              v-for="th in threads"
+              v-for="(th, i) in threads"
               :key="th.head.threadId + ':' + th.head.uid"
+              :style="{ '--i': i }"
               :mail="th.head"
               :count="th.count"
               :active="th.head.uid === openUid || openThread.some((d) => d.uid === th.head.uid)"

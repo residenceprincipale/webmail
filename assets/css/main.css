@@ -221,15 +221,30 @@ html[data-theme] .ql-snow .ql-editor a { color: var(--wm-fg); }
   z-index: 70;
 }
 
-@keyframes wm-pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
-@keyframes wm-fade { from { opacity: 0; } }
-@keyframes wm-rise { from { opacity: 0; transform: translateY(12px); } }
-@keyframes wm-slide { from { opacity: 0; transform: translateX(24px); } }
-.wm-pop { animation: wm-pop 0.14s ease-out; transform-origin: top; }
-.wm-fade { animation: wm-fade 0.18s ease-out; }
-.wm-rise { animation: wm-rise 0.2s ease-out; }
-.wm-slide { animation: wm-slide 0.2s ease-out; }
-button, a, li { transition: background-color 0.15s, color 0.15s, opacity 0.15s; }
+html {
+  --wm-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --wm-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --wm-dist: 1;
+  --wm-dur: 1;
+  --wm-tilt: 0deg;
+  --wm-t: calc(var(--wm-dur) / var(--wm-speed, 1));
+}
+html[data-motion="subtle"] { --wm-spring: ease-out; --wm-out: ease-out; --wm-dist: 0.35; --wm-dur: 0.6; }
+html[data-motion="smooth"] { --wm-spring: var(--wm-out); }
+html[data-motion="playful"] { --wm-spring: cubic-bezier(0.5, 2.2, 0.4, 0.8); --wm-dist: 1.6; --wm-dur: 1.4; --wm-tilt: -4deg; }
+@keyframes wm-pop { from { opacity: 0; transform: translateY(calc(var(--wm-dist) * -12px)) scale(calc(1 - var(--wm-dist) * 0.1)) rotate(var(--wm-tilt)); } }
+@keyframes wm-fade { from { opacity: 0; backdrop-filter: blur(0); } }
+@keyframes wm-rise { from { opacity: 0; transform: translateY(calc(var(--wm-dist) * 48px)) scale(calc(1 - var(--wm-dist) * 0.06)) rotate(calc(var(--wm-tilt) * -1)); } }
+@keyframes wm-slide { from { opacity: 0; transform: translateX(calc(var(--wm-dist) * 80px)); } }
+@keyframes wm-row { from { opacity: 0; transform: translateX(calc(var(--wm-dist) * -16px)); } }
+.wm-pop { animation: wm-pop calc(0.32s * var(--wm-t)) var(--wm-spring) both; transform-origin: top; }
+.wm-fade { animation: wm-fade calc(0.25s * var(--wm-t)) ease-out both; }
+.fixed.wm-fade { backdrop-filter: blur(3px); }
+.wm-rise { animation: wm-rise calc(0.42s * var(--wm-t)) var(--wm-spring) both; }
+.wm-slide { animation: wm-slide calc(0.38s * var(--wm-t)) var(--wm-out) both; }
+.wm-fade > li { animation: wm-row calc(0.4s * var(--wm-t)) var(--wm-out) both; animation-delay: calc(min(var(--i, 0), 20) * 22ms * var(--wm-t)); }
+button, a, li { transition: background-color 0.15s, color 0.15s, opacity 0.15s, transform calc(0.12s * var(--wm-t)) var(--wm-spring); }
+button:not(:disabled):active { transform: scale(calc(1 - var(--wm-dist) * 0.06)); }
 
 html.no-anim *:not(.animate-spin) { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {

@@ -111,6 +111,24 @@
             <option value="hard">{{ t("shadowHard") }}</option>
           </select>
         </label>
+        <label class="flex items-center gap-3 text-sm">
+          <span class="w-40 shrink-0">{{ t("motionL") }}</span>
+          <select v-model="draft.motion" class="flex-1 cursor-pointer border border-neutral-300 bg-white px-3 py-2 text-sm text-black outline-none focus:border-black" @change="replay++">
+            <option v-for="m in MOTIONS" :key="m" :value="m">{{ t(MOTION_LABELS[m]) }}</option>
+          </select>
+          <button type="button" class="cursor-pointer border border-neutral-300 px-3 py-2 text-sm hover:bg-neutral-100" @click="replay++">
+            {{ t("motionTry") }}
+          </button>
+        </label>
+        <label class="flex items-center gap-3 text-sm">
+          <span class="w-40 shrink-0">{{ t("speedL") }}</span>
+          <input v-model.number="draft.speed" type="range" :min="SPEED_MIN" :max="SPEED_MAX" step="0.1" class="flex-1 cursor-pointer" :style="{ accentColor: 'var(--wm-accent, #000000)' }" @change="replay++">
+          <span class="w-12 text-right text-xs text-neutral-700" style="font-variant-numeric: tabular-nums">{{ Math.round((draft.speed ?? 1) * 100) }}%</span>
+        </label>
+        <ul v-if="replay" :key="replay" aria-hidden="true" class="wm-fade flex gap-2">
+          <li v-for="i in 4" :key="i" :style="{ '--i': i * 2 }" class="h-6 flex-1 rounded bg-neutral-100" />
+          <li class="wm-pop h-6 w-16 rounded bg-black" />
+        </ul>
         <h3 class="mt-2 text-xs text-neutral-700">{{ t("colorsL") }}</h3>
         <div class="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
           <label v-for="k in COLOR_KEYS" :key="k" class="flex items-center gap-2 text-sm">
@@ -177,8 +195,8 @@
 
 <script setup lang="ts">
 import {
-  BORDER_MAX, COLOR_KEYS, DEFAULT_FONT, FONT_PRESETS, GRADIENT_KEYS, LIGHT_COLORS, RADIUS_MAX, SCALE_MAX, SCALE_MIN, SOLID_KEYS,
-  cleanFont, parseTheme, themeName, type ColorKey, type ThemeDef,
+  BORDER_MAX, COLOR_KEYS, DEFAULT_FONT, FONT_PRESETS, GRADIENT_KEYS, LIGHT_COLORS, MOTIONS, RADIUS_MAX, SCALE_MAX, SCALE_MIN, SOLID_KEYS, SPEED_MAX, SPEED_MIN,
+  cleanFont, parseTheme, themeName, type ColorKey, type Motion, type ThemeDef,
 } from "~/lib/themes";
 import type { TKey } from "~/lib/i18n";
 import { TrashIcon } from "./mail-ui";
@@ -198,6 +216,13 @@ const COLOR_LABELS: Record<ColorKey, TKey> = {
   muted: "colorMuted",
   soft: "colorSoft",
   hover: "colorHover",
+};
+
+const MOTION_LABELS: Record<Motion, TKey> = {
+  subtle: "motionSubtle",
+  smooth: "motionSmooth",
+  bouncy: "motionBouncy",
+  playful: "motionPlayful",
 };
 
 const EXTRA_LABELS: Record<(typeof GRADIENT_KEYS)[number] | (typeof SOLID_KEYS)[number], TKey> = {
@@ -226,6 +251,7 @@ const draft = ref<ThemeDef | null>(null);
 const draftName = ref("");
 const isNew = ref(false);
 const advancedOpen = ref(false);
+const replay = ref(0);
 const error = ref<string | null>(null);
 const fontChoice = ref<string>(DEFAULT_FONT);
 const fontCustom = ref("");
@@ -258,6 +284,8 @@ function startDraft(x: ThemeDef | null, id: string) {
     scale: c?.scale ?? 1,
     shadows: c?.shadows ?? false,
     border: c?.border ?? 1,
+    motion: c?.motion ?? "bouncy",
+    speed: c?.speed ?? 1,
   };
 }
 

@@ -19,8 +19,13 @@ export type ThemeDef = {
   compose?: [string, string];
   selection?: string;
   frame?: string;
+  motion?: Motion;
+  speed?: number;
   custom?: boolean;
 };
+
+export const MOTIONS = ["subtle", "smooth", "bouncy", "playful"] as const;
+export type Motion = (typeof MOTIONS)[number];
 
 export const GRADIENT_KEYS = ["bar", "sidebar", "compose"] as const;
 export const SOLID_KEYS = ["selection", "frame"] as const;
@@ -29,6 +34,8 @@ export const RADIUS_MAX = 24;
 export const SCALE_MIN = 0.85;
 export const SCALE_MAX = 1.25;
 export const BORDER_MAX = 3;
+export const SPEED_MIN = 0.5;
+export const SPEED_MAX = 2;
 
 function num(v: unknown, min: number, max: number): number | undefined {
   return typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : undefined;
@@ -109,6 +116,8 @@ export function parseTheme(id: string, raw: unknown): ThemeDef | null {
     compose: pair(r.compose),
     selection: hex(r.selection),
     frame: hex(r.frame),
+    motion: MOTIONS.find((m) => m === r.motion),
+    speed: num(r.speed, SPEED_MIN, SPEED_MAX),
   };
 }
 
@@ -128,7 +137,7 @@ const SYSTEM_DARK = BUILTIN_THEMES.find((t) => t.id === "dark") ?? null;
 
 export function applyTheme(d: HTMLElement, t: ThemeDef | null): void {
   for (const p of Array.from(d.style)) if (p.indexOf("--wm-") === 0) d.style.removeProperty(p);
-  for (const k of ["theme", "radius", "shadows", "border", "gloss", "bar", "sidebar", "compose", "selection", "frame", "accent-light"]) d.removeAttribute("data-" + k);
+  for (const k of ["theme", "radius", "shadows", "border", "gloss", "bar", "sidebar", "compose", "selection", "frame", "accent-light", "motion"]) d.removeAttribute("data-" + k);
   d.classList.toggle("dark", !!(t && t.dark));
   if (!t) return;
   const H = /^#[0-9a-f]{6}$/i;
@@ -157,6 +166,8 @@ export function applyTheme(d: HTMLElement, t: ThemeDef | null): void {
     set("border", Math.min(t.border, 3) + "px");
   }
   if (t.gloss) d.dataset.gloss = "";
+  if (t.motion === "subtle" || t.motion === "smooth" || t.motion === "playful") d.dataset.motion = t.motion;
+  if (typeof t.speed === "number" && t.speed !== 1) set("speed", String(Math.min(2, Math.max(0.5, t.speed))));
   for (const k of ["bar", "sidebar", "compose"] as const) {
     const g = t[k];
     if (!Array.isArray(g) || !H.test(g[0]) || !H.test(g[1])) continue;
