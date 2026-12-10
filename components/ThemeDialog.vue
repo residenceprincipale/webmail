@@ -17,7 +17,7 @@
                 v-for="(c, i) in opt.swatches"
                 :key="i"
                 class="flex flex-1 items-center justify-center gap-1 text-sm"
-                :style="{ background: c.bg, color: c.fg, fontFamily: opt.font }"
+                :style="{ background: c.bg, color: c.fg, fontFamily: opt.font, borderRadius: opt.radius ? `${opt.radius}px` : undefined }"
               >
                 Aa
                 <span class="h-3 w-3" :style="{ background: c.accent }" />
@@ -92,6 +92,22 @@
           maxlength="160"
           class="w-full border border-neutral-300 px-3 py-2 text-sm text-black outline-none focus:border-black"
         >
+        <h3 class="mt-2 text-xs text-neutral-700">{{ t("styleL") }}</h3>
+        <label class="flex items-center gap-3 text-sm">
+          <span class="w-40 shrink-0">{{ t("radiusL") }}</span>
+          <input v-model.number="draft.radius" type="range" min="0" :max="RADIUS_MAX" step="1" class="flex-1 cursor-pointer" :style="{ accentColor: 'var(--wm-accent, #000000)' }">
+          <span class="w-12 text-right text-xs text-neutral-700" style="font-variant-numeric: tabular-nums">{{ draft.radius ?? 0 }}px</span>
+        </label>
+        <label class="flex items-center gap-3 text-sm">
+          <span class="w-40 shrink-0">{{ t("scaleL") }}</span>
+          <input v-model.number="draft.scale" type="range" :min="SCALE_MIN" :max="SCALE_MAX" step="0.05" class="flex-1 cursor-pointer" :style="{ accentColor: 'var(--wm-accent, #000000)' }">
+          <span class="w-12 text-right text-xs text-neutral-700" style="font-variant-numeric: tabular-nums">{{ Math.round((draft.scale ?? 1) * 100) }}%</span>
+        </label>
+        <label class="flex cursor-pointer items-center gap-2 text-sm">
+          <input v-model="draft.shadows" type="checkbox" class="wm-check cursor-pointer">
+          {{ t("shadowsL") }}
+        </label>
+        <h3 class="mt-2 text-xs text-neutral-700">{{ t("colorsL") }}</h3>
         <div class="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
           <label v-for="k in COLOR_KEYS" :key="k" class="flex items-center gap-2 text-sm">
             <input v-model="draft.colors[k]" type="color" class="h-8 w-10 shrink-0 cursor-pointer border border-neutral-300 bg-transparent p-0.5">
@@ -114,7 +130,8 @@
 
 <script setup lang="ts">
 import {
-  COLOR_KEYS, DEFAULT_FONT, FONT_PRESETS, LIGHT_COLORS, cleanFont, parseTheme, themeName, type ColorKey, type ThemeDef,
+  COLOR_KEYS, DEFAULT_FONT, FONT_PRESETS, LIGHT_COLORS, RADIUS_MAX, SCALE_MAX, SCALE_MIN,
+  cleanFont, parseTheme, themeName, type ColorKey, type ThemeDef,
 } from "~/lib/themes";
 import type { TKey } from "~/lib/i18n";
 import { TrashIcon } from "./mail-ui";
@@ -138,13 +155,14 @@ const COLOR_LABELS: Record<ColorKey, TKey> = {
 
 const darkBuiltin = computed(() => themes.value.find((x) => x.id === "dark")?.colors ?? LIGHT_COLORS);
 const options = computed(() => [
-  { id: "system", label: t("themeSystem"), swatches: [LIGHT_COLORS, darkBuiltin.value], font: DEFAULT_FONT },
-  { id: "light", label: t("themeLight"), swatches: [LIGHT_COLORS], font: DEFAULT_FONT },
+  { id: "system", label: t("themeSystem"), swatches: [LIGHT_COLORS, darkBuiltin.value], font: DEFAULT_FONT, radius: 0 },
+  { id: "light", label: t("themeLight"), swatches: [LIGHT_COLORS], font: DEFAULT_FONT, radius: 0 },
   ...themes.value.map((x) => ({
     id: x.id,
     label: themeName(x, locale.value),
     swatches: [x.colors],
     font: x.font ?? DEFAULT_FONT,
+    radius: x.radius ?? 0,
   })),
 ]);
 const customs = computed(() => themes.value.filter((x) => x.custom));
@@ -180,6 +198,9 @@ function create() {
     name: "",
     dark: base?.dark ?? false,
     colors: { ...(base?.colors ?? LIGHT_COLORS) },
+    radius: base?.radius ?? 0,
+    scale: base?.scale ?? 1,
+    shadows: base?.shadows ?? false,
   };
 }
 
@@ -187,7 +208,7 @@ function edit(x: ThemeDef) {
   isNew.value = false;
   draftName.value = themeName(x, locale.value);
   setFont(x.font);
-  draft.value = { ...x, colors: { ...x.colors } };
+  draft.value = { ...x, colors: { ...x.colors }, radius: x.radius ?? 0, scale: x.scale ?? 1, shadows: x.shadows ?? false };
 }
 
 function stopEdit() {
@@ -202,7 +223,19 @@ function save() {
 
 function exportTheme(x: ThemeDef) {
   const name = themeName(x, locale.value);
-  const body = JSON.stringify({ name, dark: x.dark, ...(x.font ? { font: x.font } : {}), colors: x.colors }, null, 2) + "\n";
+  const body = JSON.stringify(
+    {
+      name,
+      dark: x.dark,
+      ...(x.font ? { font: x.font } : {}),
+      ...(x.radius ? { radius: x.radius } : {}),
+      ...(x.scale && x.scale !== 1 ? { scale: x.scale } : {}),
+      ...(x.shadows ? { shadows: true } : {}),
+      colors: x.colors,
+    },
+    null,
+    2,
+  ) + "\n";
   const slug = name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "theme";
   const url = URL.createObjectURL(new Blob([body], { type: "application/json" }));
   const a = document.createElement("a");

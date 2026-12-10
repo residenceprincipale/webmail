@@ -1,4 +1,4 @@
-import { BUILTIN_THEMES, COLOR_KEYS, parseTheme, type ThemeDef } from "~/lib/themes";
+import { BUILTIN_THEMES, applyTheme, parseTheme, type ThemeDef } from "~/lib/themes";
 
 let wired = false;
 let audio: AudioContext | null = null;
@@ -59,17 +59,7 @@ export function usePrefs() {
     watch(
       resolved,
       (v) => {
-        const root = document.documentElement;
-        for (const k of COLOR_KEYS) root.style.removeProperty(`--wm-${k}`);
-        root.style.removeProperty("--wm-font");
-        if (v) {
-          root.dataset.theme = v.id;
-          for (const k of COLOR_KEYS) root.style.setProperty(`--wm-${k}`, v.colors[k]);
-          if (v.font) root.style.setProperty("--wm-font", v.font);
-        } else {
-          delete root.dataset.theme;
-        }
-        root.classList.toggle("dark", v?.dark ?? false);
+        applyTheme(document.documentElement, v);
         if (!preview.value) store.set("webmail-theme-applied", JSON.stringify(v));
       },
       { immediate: true, deep: true },

@@ -5,6 +5,8 @@
   },
   "dark": false,
   "font": "ui-rounded, \"SF Pro Rounded\", \"Hiragino Maru Gothic ProN\", \"Arial Rounded MT Bold\", Nunito, \"Comic Sans MS\", sans-serif",
+  "radius": 14,
+  "shadows": true,
   "colors": {
     "bg": "#fdeef4",
     "fg": "#5c0a29",

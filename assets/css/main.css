@@ -12,6 +12,7 @@
 }
 
 /* Font and colors */
+html { font-size: calc(100% * var(--wm-scale, 1)); }
 html, body {
   font-family: var(--wm-font, Georgia, serif);
   background: var(--background);
@@ -234,3 +235,15 @@ html.no-anim *:not(.animate-spin) { animation: none !important; transition: none
 @media (prefers-reduced-motion: reduce) {
   *:not(.animate-spin) { animation: none !important; transition: none !important; }
 }
+
+html[data-radius] :where(.rounded, .rounded-t, button, select, textarea, input:not([type="checkbox"]):not([type="color"]), .border.border-neutral-300) { border-radius: calc(var(--wm-radius) / 2) !important; }
+html[data-radius] :where(.rounded-lg, .rounded-2xl, .wm-pop, .wm-rise) { border-radius: var(--wm-radius) !important; }
+html[data-radius] :where(.rounded-full, .avatar) { border-radius: 9999px !important; }
+html[data-radius] .wm-check { border-radius: calc(var(--wm-radius) / 4) !important; }
+html[data-radius] :where(.ql-toolbar.ql-snow) { border-radius: var(--wm-radius) var(--wm-radius) 0 0 !important; }
+html[data-radius] :where(.ql-container.ql-snow) { border-radius: 0 0 var(--wm-radius) var(--wm-radius) !important; }
+html[data-shadows] :where(.wm-pop, .wm-rise, .shadow-lg) { box-shadow: 0 12px 32px -10px color-mix(in srgb, var(--wm-fg, #000000) 35%, transparent) !important; }
+
+html[data-theme] ::selection { background: var(--wm-accent); color: var(--wm-bg); }
+html[data-theme] * { scrollbar-color: var(--wm-line-strong) transparent; }
+html[data-theme] :focus-visible { outline-color: var(--wm-accent); }

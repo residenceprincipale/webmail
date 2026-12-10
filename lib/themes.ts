@@ -9,8 +9,19 @@ export type ThemeDef = {
   dark: boolean;
   colors: Record<ColorKey, string>;
   font?: string;
+  radius?: number;
+  scale?: number;
+  shadows?: boolean;
   custom?: boolean;
 };
+
+export const RADIUS_MAX = 24;
+export const SCALE_MIN = 0.85;
+export const SCALE_MAX = 1.25;
+
+function num(v: unknown, min: number, max: number): number | undefined {
+  return typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : undefined;
+}
 
 export const DEFAULT_FONT = "Georgia, serif";
 export const FONT_PRESETS = [
@@ -65,6 +76,9 @@ export function parseTheme(id: string, raw: unknown): ThemeDef | null {
     dark: r.dark === true,
     colors: Object.fromEntries(COLOR_KEYS.map((k) => [k, (withAccent[k] as string).toLowerCase()])) as Record<ColorKey, string>,
     font: cleanFont(r.font),
+    radius: num(r.radius, 0, RADIUS_MAX),
+    scale: num(r.scale, SCALE_MIN, SCALE_MAX),
+    shadows: r.shadows === true,
   };
 }
 
@@ -82,4 +96,23 @@ export const BUILTIN_THEMES: ThemeDef[] = Object.entries(files)
 
 const SYSTEM_DARK = BUILTIN_THEMES.find((t) => t.id === "dark") ?? null;
 
-export const PREFS_BOOT_SCRIPT = `try{var s=localStorage,d=document.documentElement,p=s.getItem("webmail-theme"),a=null,x=${JSON.stringify(SYSTEM_DARK)};if(p==="system"){if(x&&matchMedia("(prefers-color-scheme: dark)").matches)a=x}else if(p&&p!=="light"){a=JSON.parse(s.getItem("webmail-theme-applied")||"null")}if(a&&a.colors){d.dataset.theme=a.id;for(var k in a.colors)if(/^#[0-9a-fA-F]{6}$/.test(a.colors[k]))d.style.setProperty("--wm-"+k,a.colors[k]);if(typeof a.font==="string"&&a.font.length<=160)d.style.setProperty("--wm-font",a.font);if(a.dark)d.classList.add("dark")}if(s.getItem("webmail-anim")==="off")d.classList.add("no-anim")}catch(e){}`;
+export function applyTheme(d: HTMLElement, t: ThemeDef | null): void {
+  for (const p of Array.from(d.style)) if (p.indexOf("--wm-") === 0) d.style.removeProperty(p);
+  delete d.dataset.theme;
+  delete d.dataset.radius;
+  delete d.dataset.shadows;
+  d.classList.toggle("dark", !!(t && t.dark));
+  if (!t) return;
+  d.dataset.theme = t.id;
+  const colors = t.colors as Record<string, string>;
+  for (const k in colors) if (/^#[0-9a-f]{6}$/i.test(colors[k]!)) d.style.setProperty("--wm-" + k, colors[k]!);
+  if (typeof t.font === "string" && t.font.length <= 160) d.style.setProperty("--wm-font", t.font);
+  if (typeof t.radius === "number" && t.radius > 0) {
+    d.dataset.radius = "";
+    d.style.setProperty("--wm-radius", Math.min(t.radius, 24) + "px");
+  }
+  if (typeof t.scale === "number" && t.scale !== 1) d.style.setProperty("--wm-scale", String(Math.min(1.25, Math.max(0.85, t.scale))));
+  if (t.shadows) d.dataset.shadows = "";
+}
+
+export const PREFS_BOOT_SCRIPT = `try{var s=localStorage,p=s.getItem("webmail-theme"),a=null,x=${JSON.stringify(SYSTEM_DARK)};if(p==="system"){if(x&&matchMedia("(prefers-color-scheme: dark)").matches)a=x}else if(p&&p!=="light"){a=JSON.parse(s.getItem("webmail-theme-applied")||"null")}(${applyTheme.toString()})(document.documentElement,a);if(s.getItem("webmail-anim")==="off")document.documentElement.classList.add("no-anim")}catch(e){}`;

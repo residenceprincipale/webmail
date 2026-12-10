@@ -8,6 +8,9 @@ picker (account menu > Theme) after a rebuild. The file name is the theme id.
   "name": { "en": "Dark", "fr": "Sombre" },
   "dark": true,
   "font": "system-ui, sans-serif",
+  "radius": 8,
+  "scale": 1,
+  "shadows": false,
   "colors": {
     "bg": "#000000",
     "fg": "#ffffff",
@@ -28,6 +31,9 @@ picker (account menu > Theme) after a rebuild. The file name is the theme id.
 - `font`: optional CSS font stack (letters, digits, spaces, commas, quotes,
   hyphens). Only fonts installed on the reader's machine render: the CSP
   blocks remote web fonts. Defaults to Georgia.
+- `radius`: optional corner radius in px, 0 to 24. Default 0 (square).
+- `scale`: optional interface size, 0.85 to 1.25. Default 1.
+- `shadows`: optional, `true` adds soft shadows under menus and windows.
 - `colors`: `#rrggbb` only. `accent` is optional and falls back to `fg`;
   every other key is required. Files with a missing or invalid color are
   skipped.
