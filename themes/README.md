@@ -33,7 +33,17 @@ picker (account menu > Theme) after a rebuild. The file name is the theme id.
   blocks remote web fonts. Defaults to Georgia.
 - `radius`: optional corner radius in px, 0 to 24. Default 0 (square).
 - `scale`: optional interface size, 0.85 to 1.25. Default 1.
-- `shadows`: optional, `true` adds soft shadows under menus and windows.
+- `shadows`: optional, `true` adds soft shadows under menus and windows,
+  `"hard"` adds a solid offset shadow in the text color.
+- `border`: optional border width in px, 1 to 3. Above 1, primary buttons
+  also get an outline.
+- `gloss`: optional, `true` adds a glossy highlight on primary buttons.
+- `bar`, `sidebar`, `compose`: optional `["#top", "#bottom"]` gradients for
+  the top bar and compose title bar, the folder sidebar, and the "New message"
+  button. Text color is picked automatically (black or white).
+- `selection`: optional color for the open message, menu hover and selected
+  text.
+- `frame`: optional color for a 3px frame around dialogs and the compose window.
 - `colors`: `#rrggbb` only. `accent` is optional and falls back to `fg`;
   every other key is required. Files with a missing or invalid color are
   skipped.
@@ -42,7 +52,7 @@ picker (account menu > Theme) after a rebuild. The file name is the theme id.
 |-----|----------|
 | `bg` | Page background, text on primary buttons |
 | `fg` | Main text |
-| `accent` | Primary buttons, selected folder, checked boxes, stars |
+| `accent` | Primary buttons, selected folder, checked boxes, stars. A light accent close to `bg` gets `fg` text |
 | `surface` | Light panels |
 | `surface-2` | Stronger panels |
 | `line` | Subtle borders |

@@ -1,0 +1,34 @@
+{
+  "name": "XP AliVe",
+  "dark": false,
+  "font": "Tahoma, Verdana, \"Segoe UI\", sans-serif",
+  "radius": 6,
+  "shadows": true,
+  "gloss": true,
+  "bar": [
+    "#3d8bff",
+    "#003499"
+  ],
+  "sidebar": [
+    "#d6dff7",
+    "#a8bfee"
+  ],
+  "compose": [
+    "#5ec85e",
+    "#188a03"
+  ],
+  "selection": "#5080cc",
+  "frame": "#0062cc",
+  "colors": {
+    "bg": "#fcfcfc",
+    "fg": "#000000",
+    "accent": "#003499",
+    "surface": "#e8e4e9",
+    "surface-2": "#cacaca",
+    "line": "#cacaca",
+    "line-strong": "#999896",
+    "muted": "#6e6b70",
+    "soft": "#a4a4a4",
+    "hover": "#e8e8e8"
+  }
+}

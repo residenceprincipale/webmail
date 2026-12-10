@@ -11,13 +11,24 @@ export type ThemeDef = {
   font?: string;
   radius?: number;
   scale?: number;
-  shadows?: boolean;
+  shadows?: boolean | "hard";
+  border?: number;
+  gloss?: boolean;
+  bar?: [string, string];
+  sidebar?: [string, string];
+  compose?: [string, string];
+  selection?: string;
+  frame?: string;
   custom?: boolean;
 };
+
+export const GRADIENT_KEYS = ["bar", "sidebar", "compose"] as const;
+export const SOLID_KEYS = ["selection", "frame"] as const;
 
 export const RADIUS_MAX = 24;
 export const SCALE_MIN = 0.85;
 export const SCALE_MAX = 1.25;
+export const BORDER_MAX = 3;
 
 function num(v: unknown, min: number, max: number): number | undefined {
   return typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : undefined;
@@ -53,6 +64,17 @@ export const LIGHT_COLORS: Record<ColorKey, string> = {
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
+function hex(v: unknown): string | undefined {
+  return typeof v === "string" && HEX.test(v) ? v.toLowerCase() : undefined;
+}
+
+function pair(v: unknown): [string, string] | undefined {
+  if (!Array.isArray(v) || v.length !== 2) return undefined;
+  const a = hex(v[0]);
+  const b = hex(v[1]);
+  return a && b ? [a, b] : undefined;
+}
+
 export function parseTheme(id: string, raw: unknown): ThemeDef | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
@@ -70,6 +92,7 @@ export function parseTheme(id: string, raw: unknown): ThemeDef | null {
               .map(([k, v]) => [k, (v as string).slice(0, 40)]),
           )
         : id;
+  const border = num(r.border, 1, BORDER_MAX);
   return {
     id,
     name,
@@ -78,7 +101,14 @@ export function parseTheme(id: string, raw: unknown): ThemeDef | null {
     font: cleanFont(r.font),
     radius: num(r.radius, 0, RADIUS_MAX),
     scale: num(r.scale, SCALE_MIN, SCALE_MAX),
-    shadows: r.shadows === true,
+    shadows: r.shadows === "hard" ? "hard" : r.shadows === true,
+    border: border && Math.round(border),
+    gloss: r.gloss === true,
+    bar: pair(r.bar),
+    sidebar: pair(r.sidebar),
+    compose: pair(r.compose),
+    selection: hex(r.selection),
+    frame: hex(r.frame),
   };
 }
 
@@ -98,21 +128,50 @@ const SYSTEM_DARK = BUILTIN_THEMES.find((t) => t.id === "dark") ?? null;
 
 export function applyTheme(d: HTMLElement, t: ThemeDef | null): void {
   for (const p of Array.from(d.style)) if (p.indexOf("--wm-") === 0) d.style.removeProperty(p);
-  delete d.dataset.theme;
-  delete d.dataset.radius;
-  delete d.dataset.shadows;
+  for (const k of ["theme", "radius", "shadows", "border", "gloss", "bar", "sidebar", "compose", "selection", "frame", "accent-light"]) d.removeAttribute("data-" + k);
   d.classList.toggle("dark", !!(t && t.dark));
   if (!t) return;
+  const H = /^#[0-9a-f]{6}$/i;
+  const lum = (h: string) => {
+    const n = parseInt(h.slice(1), 16);
+    return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  };
+  const ink = (l: number) => (l > 0.6 ? "#000000" : "#ffffff");
+  const set = (k: string, v: string) => d.style.setProperty("--wm-" + k, v);
   d.dataset.theme = t.id;
   const colors = t.colors as Record<string, string>;
-  for (const k in colors) if (/^#[0-9a-f]{6}$/i.test(colors[k]!)) d.style.setProperty("--wm-" + k, colors[k]!);
-  if (typeof t.font === "string" && t.font.length <= 160) d.style.setProperty("--wm-font", t.font);
+  for (const k in colors) if (H.test(colors[k]!)) set(k, colors[k]!);
+  if (H.test(colors.accent!) && H.test(colors.bg!) && Math.abs(lum(colors.accent!) - lum(colors.bg!)) < 0.35) {
+    d.dataset.accentLight = "";
+    set("on-accent", "var(--wm-fg)");
+  } else set("on-accent", "var(--wm-bg)");
+  if (typeof t.font === "string" && t.font.length <= 160) set("font", t.font);
   if (typeof t.radius === "number" && t.radius > 0) {
     d.dataset.radius = "";
-    d.style.setProperty("--wm-radius", Math.min(t.radius, 24) + "px");
+    set("radius", Math.min(t.radius, 24) + "px");
   }
-  if (typeof t.scale === "number" && t.scale !== 1) d.style.setProperty("--wm-scale", String(Math.min(1.25, Math.max(0.85, t.scale))));
-  if (t.shadows) d.dataset.shadows = "";
+  if (typeof t.scale === "number" && t.scale !== 1) set("scale", String(Math.min(1.25, Math.max(0.85, t.scale))));
+  if (t.shadows) d.dataset.shadows = t.shadows === "hard" ? "hard" : "";
+  if (typeof t.border === "number" && t.border > 1) {
+    d.dataset.border = "";
+    set("border", Math.min(t.border, 3) + "px");
+  }
+  if (t.gloss) d.dataset.gloss = "";
+  for (const k of ["bar", "sidebar", "compose"] as const) {
+    const g = t[k];
+    if (!Array.isArray(g) || !H.test(g[0]) || !H.test(g[1])) continue;
+    d.dataset[k] = "";
+    set(k, `linear-gradient(${g[0]}, ${g[1]})`);
+    set(k + "-end", g[1]);
+    set(k + "-fg", ink((lum(g[0]) + lum(g[1])) / 2));
+  }
+  for (const k of ["selection", "frame"] as const) {
+    const c = t[k];
+    if (typeof c !== "string" || !H.test(c)) continue;
+    d.dataset[k] = "";
+    set(k, c);
+    set(k + "-fg", ink(lum(c)));
+  }
 }
 
 export const PREFS_BOOT_SCRIPT = `try{var s=localStorage,p=s.getItem("webmail-theme"),a=null,x=${JSON.stringify(SYSTEM_DARK)};if(p==="system"){if(x&&matchMedia("(prefers-color-scheme: dark)").matches)a=x}else if(p&&p!=="light"){a=JSON.parse(s.getItem("webmail-theme-applied")||"null")}(${applyTheme.toString()})(document.documentElement,a);if(s.getItem("webmail-anim")==="off")document.documentElement.classList.add("no-anim")}catch(e){}`;

@@ -50,8 +50,8 @@ html[data-theme] .text-black, html[data-theme] .hover\:text-black:hover { color:
 html[data-theme] .border-black, html[data-theme] .focus\:border-black:focus { border-color: var(--wm-fg); }
 html[data-theme] .outline-black { outline-color: var(--wm-accent); }
 html[data-theme] .focus\:ring-black:focus, html[data-theme] .focus-visible\:ring-black:focus-visible { --tw-ring-color: var(--wm-fg); }
-html[data-theme] .bg-black, html[data-theme] .hover\:bg-black:hover, html[data-theme] .active\:bg-black:active { background-color: var(--wm-accent); color: var(--wm-bg); }
-html[data-theme] .bg-black .text-white, html[data-theme] .bg-black .hover\:text-white:hover { color: var(--wm-bg); }
+html[data-theme] .bg-black, html[data-theme] .hover\:bg-black:hover, html[data-theme] .active\:bg-black:active { background-color: var(--wm-accent); color: var(--wm-on-accent); }
+html[data-theme] .bg-black .text-white, html[data-theme] .bg-black .hover\:text-white:hover { color: var(--wm-on-accent); }
 html[data-theme] .hover\:bg-neutral-800:hover, html[data-theme] .hover\:bg-neutral-700:hover { background-color: var(--wm-muted); }
 html[data-theme] input::placeholder { color: var(--wm-muted); }
 
@@ -59,7 +59,7 @@ html[data-theme] .hover\:bg-neutral-100:hover, html[data-theme] .hover\:bg-neutr
 
 /* Pure black/white: consistent inversion */
 html.dark .invert-dark { filter: invert(1); }
-html[data-theme] .avatar[data-shade="0"] { background: var(--wm-accent) !important; color: var(--wm-bg) !important; }
+html[data-theme] .avatar[data-shade="0"] { background: var(--wm-accent) !important; color: var(--wm-on-accent) !important; }
 html[data-theme] .star-filled { fill: var(--wm-accent); stroke: var(--wm-accent); }
 
 /* Quill */
@@ -110,9 +110,9 @@ html[data-theme] .ql-editor.ql-blank::before { color: var(--wm-muted); }
 html[data-theme] .wm-check { border-color: var(--wm-fg); background: var(--wm-bg); }
 html[data-theme] .wm-check:hover { background: var(--wm-hover); }
 html[data-theme] .wm-check:checked { background: var(--wm-accent); }
-html[data-theme] .wm-check:checked::before { border-color: var(--wm-bg); }
+html[data-theme] .wm-check:checked::before { border-color: var(--wm-on-accent); }
 html[data-theme] .wm-check:indeterminate { background: var(--wm-accent); }
-html[data-theme] .wm-check:indeterminate::before { border-color: var(--wm-bg); }
+html[data-theme] .wm-check:indeterminate::before { border-color: var(--wm-on-accent); }
 html[data-theme] .wm-check:focus-visible { outline-color: var(--wm-fg); }
 
 /* Mail HTML must not overflow narrow screens. */
@@ -243,7 +243,44 @@ html[data-radius] .wm-check { border-radius: calc(var(--wm-radius) / 4) !importa
 html[data-radius] :where(.ql-toolbar.ql-snow) { border-radius: var(--wm-radius) var(--wm-radius) 0 0 !important; }
 html[data-radius] :where(.ql-container.ql-snow) { border-radius: 0 0 var(--wm-radius) var(--wm-radius) !important; }
 html[data-shadows] :where(.wm-pop, .wm-rise, .shadow-lg) { box-shadow: 0 12px 32px -10px color-mix(in srgb, var(--wm-fg, #000000) 35%, transparent) !important; }
+html[data-shadows="hard"] :where(.wm-pop, .wm-rise, .shadow-lg) { box-shadow: 4px 4px 0 var(--wm-fg) !important; }
 
-html[data-theme] ::selection { background: var(--wm-accent); color: var(--wm-bg); }
+html[data-accent-light] .bg-black:is(.hover\:bg-neutral-700, .hover\:bg-neutral-800):hover { background-color: var(--wm-fg); color: var(--wm-accent); }
+html[data-accent-light] .bg-black:hover .text-white { color: inherit; }
+
+html[data-border] .border { border-width: var(--wm-border); }
+html[data-border] .border-b { border-bottom-width: var(--wm-border); }
+html[data-border] .border-t { border-top-width: var(--wm-border); }
+html[data-border] :is(.border-l, .sm\:border-l) { border-left-width: var(--wm-border); }
+html[data-border] .border-r { border-right-width: var(--wm-border); }
+html[data-border] .bg-black { outline: var(--wm-border) solid var(--wm-fg); outline-offset: calc(var(--wm-border) * -1); }
+
+html[data-gloss] { --wm-gloss: linear-gradient(rgb(255 255 255 / 0.25), rgb(255 255 255 / 0) 50%, rgb(0 0 0 / 0.15)); }
+html[data-gloss] .bg-black { background-image: var(--wm-gloss); }
+
+html[data-bar] header, html[data-bar] .wm-titlebar.bg-black { background: var(--wm-bar); color: var(--wm-bar-fg); }
+html[data-bar] .wm-titlebar.bg-black .text-white { color: inherit; }
+html[data-bar] header :is(.text-black, .text-neutral-700):not(header .bg-white, header .bg-white *) { color: inherit; }
+html[data-bar] header .hover\:bg-neutral-100:hover:not(header .bg-white *) { background-color: color-mix(in srgb, var(--wm-bar-fg) 20%, transparent); }
+html[data-bar] header .bg-white { color: var(--wm-fg); }
+html[data-bar] header .bg-black:not(header .bg-white *) { background: var(--wm-bar-fg); color: var(--wm-bar-end); outline: none; }
+
+html[data-sidebar] aside.bg-white { background: var(--wm-sidebar); color: var(--wm-sidebar-fg); }
+html[data-sidebar] aside :is(.text-black, .text-neutral-700):not(.bg-black, .bg-black *, aside .bg-white, aside .bg-white *) { color: inherit; }
+html[data-sidebar] aside .hover\:bg-neutral-100:hover:not(aside .bg-white *) { background-color: color-mix(in srgb, var(--wm-sidebar-fg) 15%, transparent); }
+
+html[data-compose] .wm-compose.bg-black, html[data-compose] .wm-compose.bg-black:hover { background: var(--wm-gloss, none), var(--wm-compose); color: var(--wm-compose-fg); }
+html[data-compose] .wm-compose.bg-black:hover { filter: brightness(1.08); }
+
+html[data-selection] li.border-l-black { background-color: var(--wm-selection); color: var(--wm-selection-fg); }
+html[data-selection] li.border-l-black :is(.text-black, .text-neutral-700) { color: inherit; }
+html[data-selection] .wm-pop:not(.wm-window) .hover\:bg-neutral-100:hover { background-color: var(--wm-selection); color: var(--wm-selection-fg); }
+html[data-selection] ::selection { background: var(--wm-selection); color: var(--wm-selection-fg); }
+
+html[data-frame] .wm-window { border: 3px solid var(--wm-frame); }
+
+html[data-theme] ::selection { background: var(--wm-accent); color: var(--wm-on-accent); }
 html[data-theme] * { scrollbar-color: var(--wm-line-strong) transparent; }
 html[data-theme] :focus-visible { outline-color: var(--wm-accent); }
+html[data-accent-light] :focus-visible, html[data-accent-light] .outline-black { outline-color: var(--wm-fg); }
+html[data-accent-light] .star-filled { stroke: var(--wm-fg); }

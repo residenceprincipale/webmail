@@ -177,7 +177,7 @@
         <button
           :title="t('newMessage')"
           :aria-label="t('newMessage')"
-          :class="`mb-4 ml-3 flex h-10 w-[52px] cursor-pointer items-center justify-center bg-black px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 ${navCollapsed ? '' : 'w-[calc(100%-12px)] gap-3 px-4 py-2 text-sm font-medium'}`"
+          :class="`wm-compose mb-4 ml-3 flex h-10 w-[52px] cursor-pointer items-center justify-center bg-black px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700 ${navCollapsed ? '' : 'w-[calc(100%-12px)] gap-3 px-4 py-2 text-sm font-medium'}`"
           @click="compose = compose ?? {}"
         >
           <PencilIcon />
@@ -392,7 +392,7 @@
       </button>
     </div>
     <div v-if="folderDialog" class="wm-fade fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-4">
-      <div class="wm-pop max-h-[85dvh] w-full max-w-[440px] overflow-y-auto rounded-2xl bg-white p-5 sm:p-6">
+      <div class="wm-pop wm-window max-h-[85dvh] w-full max-w-[440px] overflow-y-auto rounded-2xl bg-white p-5 sm:p-6">
         <h2 class="mb-4 text-lg font-medium">{{
           folderDialog.mode === "create" ? t("newFolder")
           : folderDialog.mode === "rename" ? t("renameFolder")

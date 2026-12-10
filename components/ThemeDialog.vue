@@ -1,6 +1,6 @@
 <template>
   <div class="wm-fade fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" @keydown.esc="close">
-    <div role="dialog" aria-modal="true" :aria-label="t('theme')" class="wm-pop max-h-[85dvh] w-full max-w-[560px] overflow-y-auto bg-white p-5 sm:p-6">
+    <div role="dialog" aria-modal="true" :aria-label="t('theme')" class="wm-pop wm-window max-h-[85dvh] w-full max-w-[560px] overflow-y-auto bg-white p-5 sm:p-6">
       <template v-if="!draft">
         <h2 class="mb-4 text-lg font-medium">{{ t("theme") }}</h2>
         <div role="radiogroup" :aria-label="t('theme')" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -103,9 +103,13 @@
           <input v-model.number="draft.scale" type="range" :min="SCALE_MIN" :max="SCALE_MAX" step="0.05" class="flex-1 cursor-pointer" :style="{ accentColor: 'var(--wm-accent, #000000)' }">
           <span class="w-12 text-right text-xs text-neutral-700" style="font-variant-numeric: tabular-nums">{{ Math.round((draft.scale ?? 1) * 100) }}%</span>
         </label>
-        <label class="flex cursor-pointer items-center gap-2 text-sm">
-          <input v-model="draft.shadows" type="checkbox" class="wm-check cursor-pointer">
-          {{ t("shadowsL") }}
+        <label class="flex items-center gap-3 text-sm">
+          <span class="w-40 shrink-0">{{ t("shadowsL") }}</span>
+          <select v-model="draft.shadows" class="flex-1 cursor-pointer border border-neutral-300 bg-white px-3 py-2 text-sm text-black outline-none focus:border-black">
+            <option :value="false">{{ t("shadowNone") }}</option>
+            <option :value="true">{{ t("shadowSoft") }}</option>
+            <option value="hard">{{ t("shadowHard") }}</option>
+          </select>
         </label>
         <h3 class="mt-2 text-xs text-neutral-700">{{ t("colorsL") }}</h3>
         <div class="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
@@ -115,6 +119,49 @@
             <span class="text-xs text-neutral-700" style="font-variant-numeric: tabular-nums">{{ draft.colors[k] }}</span>
           </label>
         </div>
+        <details :open="advancedOpen" class="mt-2 border border-neutral-300">
+          <summary class="cursor-pointer px-3 py-2 text-sm">{{ t("advancedL") }}</summary>
+          <div class="flex flex-col gap-3 border-t border-neutral-300 px-3 py-3">
+            <label class="flex items-center gap-3 text-sm">
+              <span class="w-40 shrink-0">{{ t("borderL") }}</span>
+              <input v-model.number="draft.border" type="range" min="1" :max="BORDER_MAX" step="1" class="flex-1 cursor-pointer" :style="{ accentColor: 'var(--wm-accent, #000000)' }">
+              <span class="w-12 text-right text-xs text-neutral-700" style="font-variant-numeric: tabular-nums">{{ draft.border ?? 1 }}px</span>
+            </label>
+            <label class="flex cursor-pointer items-center gap-2 text-sm">
+              <input v-model="draft.gloss" type="checkbox" class="wm-check cursor-pointer">
+              {{ t("glossL") }}
+            </label>
+            <div v-for="k in GRADIENT_KEYS" :key="k" class="flex h-8 items-center gap-2 text-sm">
+              <label class="flex flex-1 cursor-pointer items-center gap-2">
+                <input :checked="!!draft[k]" type="checkbox" class="wm-check cursor-pointer" @change="toggleGradient(k)">
+                {{ t(EXTRA_LABELS[k]) }}
+              </label>
+              <template v-if="draft[k]">
+                <input
+                  v-for="i in [0, 1]"
+                  :key="i"
+                  v-model="draft[k]![i]"
+                  type="color"
+                  :aria-label="`${t(EXTRA_LABELS[k])} ${i + 1}`"
+                  class="h-8 w-10 shrink-0 cursor-pointer border border-neutral-300 bg-transparent p-0.5"
+                >
+              </template>
+            </div>
+            <div v-for="k in SOLID_KEYS" :key="k" class="flex h-8 items-center gap-2 text-sm">
+              <label class="flex flex-1 cursor-pointer items-center gap-2">
+                <input :checked="!!draft[k]" type="checkbox" class="wm-check cursor-pointer" @change="toggleSolid(k)">
+                {{ t(EXTRA_LABELS[k]) }}
+              </label>
+              <input
+                v-if="draft[k]"
+                v-model="draft[k]"
+                type="color"
+                :aria-label="t(EXTRA_LABELS[k])"
+                class="h-8 w-10 shrink-0 cursor-pointer border border-neutral-300 bg-transparent p-0.5"
+              >
+            </div>
+          </div>
+        </details>
         <div class="mt-2 flex justify-end gap-2">
           <button type="button" class="cursor-pointer px-3 py-2 text-sm hover:bg-neutral-100" @click="stopEdit">
             {{ t("cancel") }}
@@ -130,7 +177,7 @@
 
 <script setup lang="ts">
 import {
-  COLOR_KEYS, DEFAULT_FONT, FONT_PRESETS, LIGHT_COLORS, RADIUS_MAX, SCALE_MAX, SCALE_MIN,
+  BORDER_MAX, COLOR_KEYS, DEFAULT_FONT, FONT_PRESETS, GRADIENT_KEYS, LIGHT_COLORS, RADIUS_MAX, SCALE_MAX, SCALE_MIN, SOLID_KEYS,
   cleanFont, parseTheme, themeName, type ColorKey, type ThemeDef,
 } from "~/lib/themes";
 import type { TKey } from "~/lib/i18n";
@@ -153,6 +200,14 @@ const COLOR_LABELS: Record<ColorKey, TKey> = {
   hover: "colorHover",
 };
 
+const EXTRA_LABELS: Record<(typeof GRADIENT_KEYS)[number] | (typeof SOLID_KEYS)[number], TKey> = {
+  bar: "barL",
+  sidebar: "sidebarL",
+  compose: "composeBtnL",
+  selection: "selectionL",
+  frame: "frameL",
+};
+
 const darkBuiltin = computed(() => themes.value.find((x) => x.id === "dark")?.colors ?? LIGHT_COLORS);
 const options = computed(() => [
   { id: "system", label: t("themeSystem"), swatches: [LIGHT_COLORS, darkBuiltin.value], font: DEFAULT_FONT, radius: 0 },
@@ -170,6 +225,7 @@ const customs = computed(() => themes.value.filter((x) => x.custom));
 const draft = ref<ThemeDef | null>(null);
 const draftName = ref("");
 const isNew = ref(false);
+const advancedOpen = ref(false);
 const error = ref<string | null>(null);
 const fontChoice = ref<string>(DEFAULT_FONT);
 const fontCustom = ref("");
@@ -188,27 +244,43 @@ function setFont(font: string | undefined) {
   fontCustom.value = preset ? "" : f;
 }
 
+function startDraft(x: ThemeDef | null, id: string) {
+  const c = x ? (JSON.parse(JSON.stringify(x)) as ThemeDef) : null;
+  setFont(c?.font);
+  advancedOpen.value = !!c && (!!c.gloss || (c.border ?? 1) > 1 || [...GRADIENT_KEYS, ...SOLID_KEYS].some((k) => c[k]));
+  draft.value = {
+    dark: false,
+    colors: { ...LIGHT_COLORS },
+    ...c,
+    id,
+    name: "",
+    radius: c?.radius ?? 0,
+    scale: c?.scale ?? 1,
+    shadows: c?.shadows ?? false,
+    border: c?.border ?? 1,
+  };
+}
+
 function create() {
-  const base = resolved.value;
   isNew.value = true;
   draftName.value = "";
-  setFont(base?.font);
-  draft.value = {
-    id: `custom-${Date.now().toString(36)}`,
-    name: "",
-    dark: base?.dark ?? false,
-    colors: { ...(base?.colors ?? LIGHT_COLORS) },
-    radius: base?.radius ?? 0,
-    scale: base?.scale ?? 1,
-    shadows: base?.shadows ?? false,
-  };
+  startDraft(resolved.value, `custom-${Date.now().toString(36)}`);
 }
 
 function edit(x: ThemeDef) {
   isNew.value = false;
   draftName.value = themeName(x, locale.value);
-  setFont(x.font);
-  draft.value = { ...x, colors: { ...x.colors }, radius: x.radius ?? 0, scale: x.scale ?? 1, shadows: x.shadows ?? false };
+  startDraft(x, x.id);
+}
+
+function toggleGradient(k: (typeof GRADIENT_KEYS)[number]) {
+  const d = draft.value!;
+  d[k] = d[k] ? undefined : [d.colors.accent, d.colors.accent];
+}
+
+function toggleSolid(k: (typeof SOLID_KEYS)[number]) {
+  const d = draft.value!;
+  d[k] = d[k] ? undefined : k === "selection" ? d.colors.hover : d.colors.accent;
 }
 
 function stopEdit() {
@@ -223,19 +295,10 @@ function save() {
 
 function exportTheme(x: ThemeDef) {
   const name = themeName(x, locale.value);
-  const body = JSON.stringify(
-    {
-      name,
-      dark: x.dark,
-      ...(x.font ? { font: x.font } : {}),
-      ...(x.radius ? { radius: x.radius } : {}),
-      ...(x.scale && x.scale !== 1 ? { scale: x.scale } : {}),
-      ...(x.shadows ? { shadows: true } : {}),
-      colors: x.colors,
-    },
-    null,
-    2,
-  ) + "\n";
+  const out: Partial<ThemeDef> = { ...x, name };
+  delete out.id;
+  delete out.custom;
+  const body = JSON.stringify(out, null, 2) + "\n";
   const slug = name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "theme";
   const url = URL.createObjectURL(new Blob([body], { type: "application/json" }));
   const a = document.createElement("a");
