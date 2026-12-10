@@ -29,7 +29,7 @@
             <FilterIcon />
           </button>
         </div>
-        <div v-if="showFilters" class="absolute left-0 top-12 z-30 w-[calc(100vw-2.5rem)] max-w-[420px] rounded-lg border border-neutral-300 bg-white p-4 sm:w-[420px]">
+        <div v-if="showFilters" class="wm-pop absolute left-0 top-12 z-30 w-[calc(100vw-2.5rem)] max-w-[420px] rounded-lg border border-neutral-300 bg-white p-4 sm:w-[420px]">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label class="text-xs text-neutral-700">
               {{ t("fromL") }}
@@ -87,12 +87,32 @@
       <div class="flex shrink-0 items-center gap-1 text-xs font-medium text-neutral-700">
         <button :aria-pressed="locale === 'fr'" title="Français" :class="localeBtn('fr')" @click="locale = 'fr'">FR</button>
         <button :aria-pressed="locale === 'en'" title="English" :class="localeBtn('en')" @click="locale = 'en'">EN</button>
+      </div>
+      <div class="relative shrink-0">
         <button
-          :aria-label="dark ? t('enableLight') : t('enableDark')"
-          :title="dark ? t('enableLight') : t('enableDark')"
-          class="cursor-pointer px-2 py-1 hover:bg-neutral-100"
-          @click="dark = !dark"
-        >{{ dark ? "☀" : "☾" }}</button>
+          :aria-label="t('settings')"
+          :title="t('settings')"
+          :aria-expanded="settingsOpen"
+          class="flex cursor-pointer p-2 text-neutral-700 hover:bg-neutral-100"
+          @click="settingsOpen = !settingsOpen"
+        >
+          <SettingsIcon />
+        </button>
+        <div v-if="settingsOpen" class="fixed inset-0 z-40 cursor-default" @click="settingsOpen = false" />
+        <div v-if="settingsOpen" class="wm-pop absolute right-0 top-11 z-50 w-64 border border-neutral-300 bg-white py-2">
+          <label class="flex cursor-pointer items-center justify-between gap-3 px-4 py-2 text-sm hover:bg-neutral-100">
+            {{ t("soundsL") }}
+            <input v-model="sounds" type="checkbox" class="wm-check cursor-pointer" >
+          </label>
+          <label class="flex cursor-pointer items-center justify-between gap-3 px-4 py-2 text-sm hover:bg-neutral-100">
+            {{ t("animationsL") }}
+            <input v-model="animations" type="checkbox" class="wm-check cursor-pointer" >
+          </label>
+          <label v-if="notifSupported" class="flex cursor-pointer items-center justify-between gap-3 px-4 py-2 text-sm hover:bg-neutral-100">
+            {{ t("notificationsL") }}
+            <input :checked="notify" type="checkbox" class="wm-check cursor-pointer" @change="toggleNotify">
+          </label>
+        </div>
       </div>
       <div class="relative shrink-0">
         <button
@@ -104,7 +124,7 @@
           <template v-else>{{ (displayName || login).slice(0, 1).toUpperCase() }}</template>
         </button>
         <div v-if="menuOpen" class="fixed inset-0 z-40 cursor-default" @click="menuOpen = false" />
-        <div v-if="menuOpen" class="absolute right-0 top-11 z-50 w-64 rounded-lg border border-neutral-300 bg-white py-2 shadow-lg">
+        <div v-if="menuOpen" class="wm-pop absolute right-0 top-11 z-50 w-64 rounded-lg border border-neutral-300 bg-white py-2 shadow-lg">
           <p class="px-4 py-2 text-xs text-neutral-700">{{ t("connected") }}</p>
           <p v-if="displayName" class="px-4 text-sm font-medium">{{ displayName }}</p>
           <p class="px-4 pb-2 text-sm break-all text-neutral-700">{{ login }}</p>
@@ -113,6 +133,12 @@
             @click="profileOpen = true; menuOpen = false"
           >
             {{ t("nameAndPhoto") }}
+          </button>
+          <button
+            class="block w-full cursor-pointer px-4 py-2 text-left text-sm hover:bg-neutral-100"
+            @click="themeOpen = true; menuOpen = false"
+          >
+            {{ t("theme") }}
           </button>
           <button
             class="block w-full cursor-pointer px-4 py-2 text-left text-sm hover:bg-neutral-100"
@@ -233,11 +259,11 @@
           </IconBtn>
           <template v-if="checked.size > 0">
             <IconBtn v-if="isTrash" :label="t('restore')" :on-click="() => act('move', 'INBOX')"><RestoreIcon /></IconBtn>
-            <IconBtn v-if="!isTrash" :label="t('spam')" :on-click="() => act('move', 'Junk')"><SpamIcon /></IconBtn>
+            <IconBtn v-if="!isTrash" :label="t('spam')" :on-click="() => act('move', spamPath)"><SpamIcon /></IconBtn>
             <IconBtn :label="t('delete')" :on-click="() => act('delete')"><TrashIcon /></IconBtn>
             <IconBtn :label="t('moveTo')" :on-click="() => (moveOpen = !moveOpen)"><FolderIcon /></IconBtn>
           </template>
-          <div v-if="checked.size > 0 && moveOpen" class="absolute left-28 top-11 z-30 w-56 rounded-lg border border-neutral-300 bg-white py-2">
+          <div v-if="checked.size > 0 && moveOpen" class="wm-pop absolute left-28 top-11 z-30 w-56 rounded-lg border border-neutral-300 bg-white py-2">
             <button
               v-for="mb in mailboxes.filter((m) => m.path !== selected)"
               :key="mb.path"
@@ -277,7 +303,7 @@
             <InboxIcon />
             <p class="text-sm">{{ t("noMail") }}</p>
           </div>
-          <ul v-else class="divide-y divide-neutral-300">
+          <ul v-else :key="selected ?? ''" class="wm-fade divide-y divide-neutral-300">
             <MessageRow
               v-for="th in threads"
               :key="th.head.threadId + ':' + th.head.uid"
@@ -303,7 +329,7 @@
 
       <div
         v-if="openMail && view === 'over'"
-        class="absolute inset-0 z-20 flex min-w-0 flex-col bg-white sm:inset-y-0 sm:right-0 sm:left-auto"
+        class="wm-slide absolute inset-0 z-20 flex min-w-0 flex-col bg-white sm:inset-y-0 sm:right-0 sm:left-auto"
         :style="isMobile ? undefined : { left: (navCollapsed ? 68 : navWidth + 4) + 'px' }"
       >
         <MessageView
@@ -316,7 +342,7 @@
           :in-trash="isTrash"
           @reply="makeReply(openMail!)"
           @star="onStar(openMail!)"
-          @spam="act('move', 'Junk', [openMail!.uid])"
+          @spam="act('move', spamPath, [openMail!.uid])"
           @delete="act('delete', undefined, openThread.length ? openThread.map((d) => d.uid) : [openMail!.uid])"
           @restore="act('move', 'INBOX', openThread.length ? openThread.map((d) => d.uid) : [openMail!.uid])"
           @seen="toggleSeen(openMail!)"
@@ -337,7 +363,7 @@
           :in-trash="isTrash"
           @reply="makeReply(openMail!)"
           @star="onStar(openMail!)"
-          @spam="act('move', 'Junk', [openMail!.uid])"
+          @spam="act('move', spamPath, [openMail!.uid])"
           @delete="act('delete', undefined, openThread.length ? openThread.map((d) => d.uid) : [openMail!.uid])"
           @restore="act('move', 'INBOX', openThread.length ? openThread.map((d) => d.uid) : [openMail!.uid])"
           @seen="toggleSeen(openMail!)"
@@ -359,14 +385,14 @@
       @sent="onSent"
       @drafted="onDrafted"
     />
-    <div v-if="toast" role="status" class="fixed bottom-4 left-4 right-4 z-40 flex items-center gap-3 rounded bg-black px-4 py-3 text-sm text-white sm:bottom-6 sm:left-6 sm:right-auto">
+    <div v-if="toast" role="status" class="wm-rise fixed bottom-4 left-4 right-4 z-40 flex items-center gap-3 rounded bg-black px-4 py-3 text-sm text-white sm:bottom-6 sm:left-6 sm:right-auto">
       <span>{{ toast }}</span>
       <button class="text-white" :aria-label="t('closeNotif')" @click="toast = null">
         OK
       </button>
     </div>
-    <div v-if="folderDialog" class="fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-4">
-      <div class="max-h-[85dvh] w-full max-w-[440px] overflow-y-auto rounded-2xl bg-white p-5 sm:p-6">
+    <div v-if="folderDialog" class="wm-fade fixed inset-0 z-40 flex items-center justify-center bg-black/40 px-4">
+      <div class="wm-pop max-h-[85dvh] w-full max-w-[440px] overflow-y-auto rounded-2xl bg-white p-5 sm:p-6">
         <h2 class="mb-4 text-lg font-medium">{{
           folderDialog.mode === "create" ? t("newFolder")
           : folderDialog.mode === "rename" ? t("renameFolder")
@@ -402,6 +428,7 @@
       </div>
     </div>
     <PasswordDialog v-if="pwdOpen" @close="pwdOpen = false" />
+    <ThemeDialog v-if="themeOpen" @close="themeOpen = false" />
     <ProfileDialog
       v-if="profileOpen"
       :login="login"
@@ -417,7 +444,7 @@
 import type { Mailbox, MailSummary, MailDetail } from "~/lib/types";
 import { PAGE_SIZE, stripHtml, escapeHtml, plainToHtml, nestQuotes } from "~/composables/useMailUtils";
 import {
-  MenuIcon, SearchIcon, FilterIcon, PencilIcon, PlusIcon, BoxIcon, Badge,
+  MenuIcon, SearchIcon, FilterIcon, SettingsIcon, PencilIcon, PlusIcon, BoxIcon, Badge,
   CheckboxAll, IconBtn, ReloadIcon, SpamIcon, TrashIcon, RestoreIcon,
   FolderIcon, InboxIcon,
 } from "./mail-ui";
@@ -429,7 +456,22 @@ const props = defineProps<{
   photo?: string | null;
 }>();
 
-const { t, locale, dark, dateLocale } = useI18n();
+const { t, locale, dateLocale } = useI18n();
+const { sounds, animations, notify, playSound } = usePrefs();
+const themeOpen = ref(false);
+const settingsOpen = ref(false);
+const notifSupported = ref(false);
+onMounted(() => { notifSupported.value = "Notification" in window; });
+
+async function toggleNotify() {
+  if (notify.value) {
+    notify.value = false;
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  notify.value = perm === "granted";
+  if (!notify.value) toast.value = t("notifBlocked");
+}
 
 function localeBtn(l: string) {
   return `cursor-pointer px-2 py-1 ${locale.value === l ? "bg-black text-white" : "hover:bg-neutral-100"}`;
@@ -508,6 +550,7 @@ onMounted(async () => {
     mailboxes.value = d.mailboxes ?? [];
     const inbox = (d.mailboxes ?? []).find((m) => m.specialUse === "\\Inbox");
     selected.value = inbox?.path ?? d.mailboxes?.[0]?.path ?? "INBOX";
+    void checkNew();
   } catch {
     error.value = t("mailboxesFail");
   }
@@ -556,6 +599,41 @@ const inboxUnread = computed(() => {
 });
 useHead({ title: () => (inboxUnread.value > 0 ? `(${inboxUnread.value}) Webmail` : "Webmail") });
 
+const inboxPath = computed(
+  () => mailboxes.value.find((m) => m.specialUse === "\\Inbox" || m.path === "INBOX")?.path ?? "INBOX",
+);
+const spamPath = computed(
+  () =>
+    mailboxes.value.find((m) => m.specialUse === "\\Junk")?.path ??
+    mailboxes.value.find((m) => ["spam", "junk"].includes((m.path.split(/[./]/).pop() ?? "").toLowerCase()))?.path ??
+    "Junk",
+);
+let lastInboxUid: number | null = null;
+
+function takeFresh(list: MailSummary[]): MailSummary[] {
+  const top = Math.max(0, ...list.map((m) => m.uid));
+  const fresh = lastInboxUid === null ? [] : list.filter((m) => m.uid > lastInboxUid! && !m.seen);
+  lastInboxUid = Math.max(lastInboxUid ?? 0, top);
+  return fresh;
+}
+
+function notifyNew(fresh: MailSummary[]) {
+  if (!notify.value || Notification.permission !== "granted") return;
+  if (!document.hidden && document.hasFocus()) return;
+  const m = fresh[0]!;
+  const who = m.from?.name || m.from?.address || t("unknown");
+  const n = new Notification(fresh.length > 1 ? `${t("newMailArrived")} (${fresh.length})` : t("newMailArrived"), {
+    body: `${who}: ${m.subject}`,
+    icon: "/favicon.svg",
+    tag: "webmail-new",
+  });
+  n.onclick = () => {
+    window.focus();
+    selectMailbox(inboxPath.value);
+    n.close();
+  };
+}
+
 let pollTimer: ReturnType<typeof setInterval> | null = null;
 function startPoll() {
   stopPoll();
@@ -570,15 +648,28 @@ function stopPoll() {
   window.removeEventListener("focus", checkNew);
 }
 async function checkNew() {
-  if (!selected.value || document.hidden || compose.value) return;
+  const box = selected.value;
+  if (!box) return;
+  const background = document.hidden;
+  if (background && !notify.value) return;
   try {
-    const data = await $fetch<{ total?: number }>(
-      `/api/mail?mailbox=${encodeURIComponent(selected.value)}&page=0`,
-    );
+    const fetchPage = (path: string) =>
+      $fetch<{ messages?: MailSummary[]; total?: number }>(`/api/mail?mailbox=${encodeURIComponent(path)}&page=0`);
+    const inbox = await fetchPage(inboxPath.value);
+    const fresh = takeFresh(inbox.messages ?? []);
+    if (fresh.length) {
+      playSound("mail");
+      notifyNew(fresh);
+    }
+    if (background || compose.value) {
+      if (fresh.length) await refreshMailboxes();
+      return;
+    }
+    const data = box === inboxPath.value ? inbox : await fetchPage(box);
     if ((data.total ?? 0) > total.value) {
       toast.value = t("newMailArrived");
       await refreshMailboxes();
-      void loadList(selected.value, page.value);
+      void loadList(box, page.value);
     }
   } catch {
     /* offline: retry next round */
@@ -711,6 +802,7 @@ async function openDraft(m: MailSummary) {
 
 async function onSent() {
   toast.value = t("sentToast");
+  playSound("sent");
   await refreshMailboxes();
   const box = mailboxes.value.find((b) => b.path === selected.value);
   if (box && isDraftBox(box) && selected.value) await loadList(selected.value, page.value);

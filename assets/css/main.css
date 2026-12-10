@@ -13,20 +13,19 @@
 
 /* Font and colors */
 html, body {
-  font-family: Georgia, serif;
+  font-family: var(--wm-font, Georgia, serif);
   background: var(--background);
   color: var(--foreground);
 }
 
-/* Dark mode: background applied pre-hydration, light utilities remapped below. */
-html.dark {
-  color-scheme: dark;
-  --background: #000000;
-  --foreground: #ffffff;
+html.dark { color-scheme: dark; }
+html[data-theme] {
+  --background: var(--wm-bg);
+  --foreground: var(--wm-fg);
 }
-html.dark, html.dark body {
-  background: #000000;
-  color: #ffffff;
+html[data-theme], html[data-theme] body {
+  background: var(--wm-bg);
+  color: var(--wm-fg);
 }
 
 /* Light mode: stepped gray scale. */
@@ -34,44 +33,47 @@ html.dark, html.dark body {
 .hover\:bg-neutral-200:hover { background-color: #e5e5e5; }
 .active\:bg-neutral-200:active { background-color: #d4d4d4; }
 
-/* Dark remaps: stepped gray scale. */
-html.dark .bg-white { background-color: #000000; }
-html.dark .bg-neutral-100 { background-color: #111111; }
-html.dark .bg-neutral-200 { background-color: #1c1c1c; }
-html.dark .border-neutral-200 { border-color: #2e2e2e; }
-html.dark .border-neutral-300 { border-color: #404040; }
-html.dark .divide-neutral-200 > :not([hidden]) ~ :not([hidden]) { border-color: #2e2e2e; }
-html.dark .divide-neutral-300 > :not([hidden]) ~ :not([hidden]) { border-color: #404040; }
+html[data-theme] .bg-white { background-color: var(--wm-bg); }
+html[data-theme] .bg-white\/90 { background-color: color-mix(in srgb, var(--wm-bg) 90%, transparent); }
+html[data-theme] .bg-neutral-100 { background-color: var(--wm-surface); }
+html[data-theme] .bg-neutral-200 { background-color: var(--wm-surface-2); }
+html[data-theme] .border-neutral-200 { border-color: var(--wm-line); }
+html[data-theme] .border-neutral-300 { border-color: var(--wm-line-strong); }
+html[data-theme] .divide-neutral-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--wm-line); }
+html[data-theme] .divide-neutral-300 > :not([hidden]) ~ :not([hidden]) { border-color: var(--wm-line-strong); }
 
-/* Text: white / two secondary grays */
-html.dark .text-neutral-900 { color: #ffffff; }
-html.dark .text-neutral-700 { color: #a3a3a3; }
-html.dark .text-neutral-300 { color: #d4d4d4; }
-html.dark .text-black { color: #ffffff; }
-html.dark .border-black { border-color: #ffffff; }
-html.dark .bg-black { background-color: #ffffff; color: #000000; }
-html.dark .bg-black.text-white { color: #000000; }
-html.dark .hover\:bg-neutral-800:hover, html.dark .hover\:bg-neutral-700:hover { background-color: #262626; }
-html.dark input::placeholder { color: #a3a3a3; }
+html[data-theme] .text-neutral-900 { color: var(--wm-fg); }
+html[data-theme] .text-neutral-700 { color: var(--wm-muted); }
+html[data-theme] .text-neutral-300 { color: var(--wm-soft); }
+html[data-theme] .text-black, html[data-theme] .hover\:text-black:hover { color: var(--wm-fg); }
+html[data-theme] .border-black, html[data-theme] .focus\:border-black:focus { border-color: var(--wm-fg); }
+html[data-theme] .outline-black { outline-color: var(--wm-accent); }
+html[data-theme] .focus\:ring-black:focus, html[data-theme] .focus-visible\:ring-black:focus-visible { --tw-ring-color: var(--wm-fg); }
+html[data-theme] .bg-black, html[data-theme] .hover\:bg-black:hover, html[data-theme] .active\:bg-black:active { background-color: var(--wm-accent); color: var(--wm-bg); }
+html[data-theme] .bg-black .text-white, html[data-theme] .bg-black .hover\:text-white:hover { color: var(--wm-bg); }
+html[data-theme] .hover\:bg-neutral-800:hover, html[data-theme] .hover\:bg-neutral-700:hover { background-color: var(--wm-muted); }
+html[data-theme] input::placeholder { color: var(--wm-muted); }
 
-/* Hovers */
-html.dark .hover\:bg-neutral-100:hover, html.dark .hover\:bg-neutral-200:hover { background-color: #262626; }
+html[data-theme] .hover\:bg-neutral-100:hover, html[data-theme] .hover\:bg-neutral-200:hover { background-color: var(--wm-hover); }
 
 /* Pure black/white: consistent inversion */
 html.dark .invert-dark { filter: invert(1); }
-/* Avatars: black becomes white in dark mode. */
-html.dark .avatar[data-shade="0"] { background: #ffffff !important; color: #000000 !important; }
-html.dark .star-filled { fill: #ffffff; stroke: #ffffff; }
+html[data-theme] .avatar[data-shade="0"] { background: var(--wm-accent) !important; color: var(--wm-bg) !important; }
+html[data-theme] .star-filled { fill: var(--wm-accent); stroke: var(--wm-accent); }
 
 /* Quill */
-html.dark .ql-toolbar.ql-snow { border-color: #404040; }
-html.dark .ql-container.ql-snow { border-color: #404040; }
-html.dark .ql-toolbar.ql-snow .ql-stroke { stroke: #d4d4d4; }
-html.dark .ql-toolbar.ql-snow .ql-fill { fill: #d4d4d4; }
-html.dark .ql-toolbar.ql-snow .ql-picker-label { color: #d4d4d4; }
-html.dark .ql-toolbar.ql-snow button:hover,
-html.dark .ql-toolbar.ql-snow button.ql-active { background: #ffffff; }
-html.dark .ql-editor.ql-blank::before { color: #a3a3a3; }
+html[data-theme] .ql-toolbar.ql-snow { border-color: var(--wm-line-strong); }
+html[data-theme] .ql-container.ql-snow { border-color: var(--wm-line-strong); }
+html[data-theme] .ql-toolbar.ql-snow .ql-stroke { stroke: var(--wm-soft); }
+html[data-theme] .ql-toolbar.ql-snow .ql-fill { fill: var(--wm-soft); }
+html[data-theme] .ql-toolbar.ql-snow .ql-picker-label { color: var(--wm-soft); }
+html[data-theme] .ql-toolbar.ql-snow button:hover,
+html[data-theme] .ql-toolbar.ql-snow button.ql-active { background: var(--wm-fg); }
+html[data-theme] .ql-toolbar.ql-snow button:hover .ql-stroke,
+html[data-theme] .ql-toolbar.ql-snow button.ql-active .ql-stroke { stroke: var(--wm-bg); }
+html[data-theme] .ql-toolbar.ql-snow button:hover .ql-fill,
+html[data-theme] .ql-toolbar.ql-snow button.ql-active .ql-fill { fill: var(--wm-bg); }
+html[data-theme] .ql-editor.ql-blank::before { color: var(--wm-muted); }
 
 /* Square checkbox. */
 .wm-check {
@@ -104,13 +106,13 @@ html.dark .ql-editor.ql-blank::before { color: #a3a3a3; }
   border-bottom: 2px solid #ffffff;
 }
 .wm-check:focus-visible { outline: 2px solid #000000; outline-offset: 1px; }
-html.dark .wm-check { border-color: #ffffff; background: #000000; }
-html.dark .wm-check:hover { background: #262626; }
-html.dark .wm-check:checked { background: #ffffff; }
-html.dark .wm-check:checked::before { border-color: #000000; }
-html.dark .wm-check:indeterminate { background: #ffffff; }
-html.dark .wm-check:indeterminate::before { border-color: #000000; }
-html.dark .wm-check:focus-visible { outline-color: #ffffff; }
+html[data-theme] .wm-check { border-color: var(--wm-fg); background: var(--wm-bg); }
+html[data-theme] .wm-check:hover { background: var(--wm-hover); }
+html[data-theme] .wm-check:checked { background: var(--wm-accent); }
+html[data-theme] .wm-check:checked::before { border-color: var(--wm-bg); }
+html[data-theme] .wm-check:indeterminate { background: var(--wm-accent); }
+html[data-theme] .wm-check:indeterminate::before { border-color: var(--wm-bg); }
+html[data-theme] .wm-check:focus-visible { outline-color: var(--wm-fg); }
 
 /* Mail HTML must not overflow narrow screens. */
 .thread-html {
@@ -136,13 +138,13 @@ html.dark .wm-check:focus-visible { outline-color: #ffffff; }
   padding: 6px 0 6px 12px;
   border-left: 2px solid #000000;
 }
-html.dark .thread-html blockquote { border-left-color: #ffffff; }
+html[data-theme] .thread-html blockquote { border-left-color: var(--wm-fg); }
 .ql-snow .ql-editor blockquote {
   margin: 0 0 0 4px;
   padding: 6px 0 6px 12px;
   border-left: 2px solid #000000;
 }
-html.dark .ql-snow .ql-editor blockquote { border-left-color: #ffffff; }
+html[data-theme] .ql-snow .ql-editor blockquote { border-left-color: var(--wm-fg); }
 /* Faked nesting: Quill keeps blockquotes flat, so each depth draws its own
    bars as background stripes (box-shadow is wiped by the global reset). */
 .ql-snow .ql-editor blockquote.ql-indent-1 { margin-left: 4px; padding-left: 28px; background-image: linear-gradient(#000000, #000000); background-size: 2px 100%; background-position: 16px 0; background-repeat: no-repeat; }
@@ -153,7 +155,7 @@ html.dark .ql-snow .ql-editor blockquote { border-left-color: #ffffff; }
 .ql-snow .ql-editor blockquote.ql-indent-6 { margin-left: 4px; padding-left: 108px; background-image: linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000); background-size: 2px 100%; background-position: 16px 0, 32px 0, 48px 0, 64px 0, 80px 0, 96px 0; background-repeat: no-repeat; }
 .ql-snow .ql-editor blockquote.ql-indent-7 { margin-left: 4px; padding-left: 124px; background-image: linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000); background-size: 2px 100%; background-position: 16px 0, 32px 0, 48px 0, 64px 0, 80px 0, 96px 0, 112px 0; background-repeat: no-repeat; }
 .ql-snow .ql-editor blockquote.ql-indent-8 { margin-left: 4px; padding-left: 140px; background-image: linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000); background-size: 2px 100%; background-position: 16px 0, 32px 0, 48px 0, 64px 0, 80px 0, 96px 0, 112px 0, 128px 0; background-repeat: no-repeat; }
-html.dark .ql-snow .ql-editor blockquote.ql-indent-1, html.dark .ql-snow .ql-editor blockquote.ql-indent-2, html.dark .ql-snow .ql-editor blockquote.ql-indent-3, html.dark .ql-snow .ql-editor blockquote.ql-indent-4, html.dark .ql-snow .ql-editor blockquote.ql-indent-5, html.dark .ql-snow .ql-editor blockquote.ql-indent-6, html.dark .ql-snow .ql-editor blockquote.ql-indent-7, html.dark .ql-snow .ql-editor blockquote.ql-indent-8 { background-image: linear-gradient(#ffffff, #ffffff), linear-gradient(#ffffff, #ffffff), linear-gradient(#ffffff, #ffffff), linear-gradient(#ffffff, #ffffff), linear-gradient(#ffffff, #ffffff), linear-gradient(#ffffff, #ffffff), linear-gradient(#ffffff, #ffffff), linear-gradient(#ffffff, #ffffff); }
+html[data-theme] .ql-snow .ql-editor blockquote.ql-indent-1, html[data-theme] .ql-snow .ql-editor blockquote.ql-indent-2, html[data-theme] .ql-snow .ql-editor blockquote.ql-indent-3, html[data-theme] .ql-snow .ql-editor blockquote.ql-indent-4, html[data-theme] .ql-snow .ql-editor blockquote.ql-indent-5, html[data-theme] .ql-snow .ql-editor blockquote.ql-indent-6, html[data-theme] .ql-snow .ql-editor blockquote.ql-indent-7, html[data-theme] .ql-snow .ql-editor blockquote.ql-indent-8 { background-image: linear-gradient(var(--wm-fg), var(--wm-fg)), linear-gradient(var(--wm-fg), var(--wm-fg)), linear-gradient(var(--wm-fg), var(--wm-fg)), linear-gradient(var(--wm-fg), var(--wm-fg)), linear-gradient(var(--wm-fg), var(--wm-fg)), linear-gradient(var(--wm-fg), var(--wm-fg)), linear-gradient(var(--wm-fg), var(--wm-fg)), linear-gradient(var(--wm-fg), var(--wm-fg)); }
 .thread-html .quoted-toggle {
   display: inline-block;
   cursor: pointer;
@@ -164,8 +166,8 @@ html.dark .ql-snow .ql-editor blockquote.ql-indent-1, html.dark .ql-snow .ql-edi
   border: none;
 }
 .thread-html .quoted-toggle:hover { background: #f5f5f5; }
-html.dark .thread-html .quoted-toggle { color: #ffffff; }
-html.dark .thread-html .quoted-toggle:hover { background: #262626; }
+html[data-theme] .thread-html .quoted-toggle { color: var(--wm-fg); }
+html[data-theme] .thread-html .quoted-toggle:hover { background: var(--wm-hover); }
 
 /* Quill visual tweaks. */
 .ql-toolbar.ql-snow .ql-stroke {
@@ -190,7 +192,7 @@ html.dark .thread-html .quoted-toggle:hover { background: #262626; }
   color: #000000;
 }
 .ql-container.ql-snow {
-  font-family: Georgia, serif;
+  font-family: var(--wm-font, Georgia, serif);
   font-size: 14px;
 }
 .ql-editor.ql-blank::before {
@@ -200,7 +202,7 @@ html.dark .thread-html .quoted-toggle:hover { background: #262626; }
 }
 /* Quill links back in palette. */
 .ql-snow .ql-editor a { color: #000000; }
-html.dark .ql-snow .ql-editor a { color: #ffffff; }
+html[data-theme] .ql-snow .ql-editor a { color: var(--wm-fg); }
 /* Quill tooltip positioning notes. */
 .ql-container.ql-snow {
   display: flex;
@@ -216,4 +218,19 @@ html.dark .ql-snow .ql-editor a { color: #ffffff; }
 }
 .ql-container .ql-tooltip {
   z-index: 70;
+}
+
+@keyframes wm-pop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+@keyframes wm-fade { from { opacity: 0; } }
+@keyframes wm-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes wm-slide { from { opacity: 0; transform: translateX(24px); } }
+.wm-pop { animation: wm-pop 0.14s ease-out; transform-origin: top; }
+.wm-fade { animation: wm-fade 0.18s ease-out; }
+.wm-rise { animation: wm-rise 0.2s ease-out; }
+.wm-slide { animation: wm-slide 0.2s ease-out; }
+button, a, li { transition: background-color 0.15s, color 0.15s, opacity 0.15s; }
+
+html.no-anim *:not(.animate-spin) { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin) { animation: none !important; transition: none !important; }
 }

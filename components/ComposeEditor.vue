@@ -1,7 +1,7 @@
 <template>
   <div
     ref="box"
-    :class="`fixed z-30 flex flex-col border border-neutral-300 bg-white ${expanded ? 'compose-large inset-2 top-4 bottom-4 sm:inset-x-6 sm:top-6 sm:bottom-6' : 'inset-x-0 bottom-0 max-h-[92dvh] sm:inset-x-auto sm:right-6 sm:w-[600px] sm:max-h-[85vh]'}`"
+    :class="`wm-rise fixed z-30 flex flex-col border border-neutral-300 bg-white ${expanded ? 'compose-large inset-2 top-4 bottom-4 sm:inset-x-6 sm:top-6 sm:bottom-6' : 'inset-x-0 bottom-0 max-h-[92dvh] sm:inset-x-auto sm:right-6 sm:w-[600px] sm:max-h-[85vh]'}`"
     :style="!expanded && (boxW || boxH) ? { width: boxW ? `${boxW}px` : undefined, height: boxH ? `${boxH}px` : undefined, maxHeight: 'calc(100vh - 48px)' } : undefined"
   >
     <div

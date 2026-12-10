@@ -140,7 +140,8 @@ import {
   EyeIcon, EyeClosedIcon,
 } from "~/components/mail-ui";
 
-const { t, locale, dark } = useI18n();
+const { t, locale } = useI18n();
+const { dark } = usePrefs();
 void t;
 const pwd = ref("");
 

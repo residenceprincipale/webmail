@@ -1,0 +1,19 @@
+{
+  "name": {
+    "en": "Dark",
+    "fr": "Sombre"
+  },
+  "dark": true,
+  "colors": {
+    "bg": "#000000",
+    "fg": "#ffffff",
+    "accent": "#ffffff",
+    "surface": "#111111",
+    "surface-2": "#1c1c1c",
+    "line": "#2e2e2e",
+    "line-strong": "#404040",
+    "muted": "#a3a3a3",
+    "soft": "#d4d4d4",
+    "hover": "#262626"
+  }
+}

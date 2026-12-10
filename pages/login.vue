@@ -84,7 +84,8 @@
 </template>
 
 <script setup lang="ts">
-const { t, locale, dark } = useI18n();
+const { t, locale } = useI18n();
+const { dark } = usePrefs();
 
 definePageMeta({ middleware: "guest" });
 

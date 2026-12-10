@@ -367,10 +367,40 @@ export async function deleteMailbox(client: ImapFlow, path: string): Promise<voi
   await client.mailboxDelete(path);
 }
 
-const TRASH_ALIASES = ["INBOX.Trash", "INBOX.INBOX.Trash"];
+const TRASH_LEAF = "trash";
+
+export async function ensureSpecialMailboxes(client: ImapFlow): Promise<void> {
+  const boxes = await client.list();
+  const leaf = (p: string) => (p.split(/[./]/).pop() ?? "").toLowerCase();
+  const has = (use: string, ...leaves: string[]) =>
+    boxes.some((b) => b.specialUse === use || leaves.includes(leaf(b.path)));
+  const missing: string[] = [];
+  if (!has("\\Drafts", "drafts")) missing.push("Drafts");
+  if (!has("\\Sent", "sent")) missing.push("Sent");
+  if (!has("\\Junk", "spam", "junk")) missing.push("Spam");
+  if (!has("\\Trash", TRASH_LEAF)) missing.push("Trash");
+  for (const name of missing) {
+    await client.mailboxCreate(name).catch(() => undefined);
+  }
+}
+
+function findTrash(boxes: Mailbox[]): string | undefined {
+  return (
+    boxes.find((m) => m.specialUse === "\\Trash")?.path ??
+    boxes.find((m) => (m.path.split(/[./]/).pop() ?? "").toLowerCase() === TRASH_LEAF)?.path
+  );
+}
+
+export async function resolveTrashPath(client: ImapFlow, preferred?: string): Promise<string> {
+  if (preferred) return preferred;
+  const target = findTrash(await listMailboxes(client));
+  if (target) return target;
+  await client.mailboxCreate("Trash").catch(() => undefined);
+  return findTrash(await listMailboxes(client)) ?? "Trash";
+}
 
 function isTrash(path: string): boolean {
-  const leaf = (path ?? "").split(".").pop()?.toLowerCase() ?? "";
+  const leaf = (path ?? "").split(/[./]/).pop()?.toLowerCase() ?? "";
   return leaf === "trash";
 }
 
@@ -381,7 +411,7 @@ export async function deleteMessage(
   trashPath?: string,
 ) {
   if (!isTrash(mailboxPath)) {
-    const target = trashPath ?? TRASH_ALIASES[0]!;
+    const target = await resolveTrashPath(client, trashPath);
     await openBox(client, mailboxPath, false);
     await client.messageMove(range, target, { uid: true });
     return;

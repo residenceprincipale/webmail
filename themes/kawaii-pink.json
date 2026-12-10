@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Antoine's Kawaii Pink",
+    "fr": "Rose Kawaii d'Antoine"
+  },
+  "dark": false,
+  "font": "ui-rounded, \"SF Pro Rounded\", \"Hiragino Maru Gothic ProN\", \"Arial Rounded MT Bold\", Nunito, \"Comic Sans MS\", sans-serif",
+  "colors": {
+    "bg": "#fdeef4",
+    "fg": "#5c0a29",
+    "accent": "#b63a69",
+    "surface": "#fae2eb",
+    "surface-2": "#f7d0df",
+    "line": "#f7c4d7",
+    "line-strong": "#f1a3c0",
+    "muted": "#9e2f5a",
+    "soft": "#ed8cb0",
+    "hover": "#f9d7e5"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": {
+    "en": "Sepia",
+    "fr": "Sépia"
+  },
+  "dark": false,
+  "colors": {
+    "bg": "#f6efe2",
+    "fg": "#3b2f22",
+    "accent": "#3b2f22",
+    "surface": "#efe5d3",
+    "surface-2": "#e6d9c2",
+    "line": "#dccbb0",
+    "line-strong": "#c9b593",
+    "muted": "#7a6650",
+    "soft": "#5c4a37",
+    "hover": "#e9dcc6"
+  }
+}

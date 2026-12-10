@@ -3,6 +3,8 @@
 </template>
 
 <script setup lang="ts">
+import { PREFS_BOOT_SCRIPT } from "~/lib/themes";
+
 useHead({
   title: "Webmail",
   htmlAttrs: { lang: "en", class: "h-full" },
@@ -11,7 +13,7 @@ useHead({
   link: [{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
   script: [
     {
-      innerHTML: `try{if(localStorage.getItem("webmail-theme")==="dark"){document.documentElement.classList.add("dark")}}catch(e){}`,
+      innerHTML: PREFS_BOOT_SCRIPT,
       tagPosition: "bodyOpen",
     },
   ],

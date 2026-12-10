@@ -1,0 +1,19 @@
+{
+  "name": {
+    "en": "Night",
+    "fr": "Nuit"
+  },
+  "dark": true,
+  "colors": {
+    "bg": "#0b1220",
+    "fg": "#e6edf7",
+    "accent": "#e6edf7",
+    "surface": "#111a2c",
+    "surface-2": "#172238",
+    "line": "#22304a",
+    "line-strong": "#33455f",
+    "muted": "#8fa1bd",
+    "soft": "#c3cfe0",
+    "hover": "#1b2840"
+  }
+}
