@@ -222,15 +222,15 @@ html[data-theme] .ql-snow .ql-editor a { color: var(--wm-fg); }
 }
 
 html {
-  --wm-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --wm-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --wm-spring: var(--wm-out);
   --wm-dist: 1;
   --wm-dur: 1;
   --wm-tilt: 0deg;
   --wm-t: calc(var(--wm-dur) / var(--wm-speed, 1));
 }
 html[data-motion="subtle"] { --wm-spring: ease-out; --wm-out: ease-out; --wm-dist: 0.35; --wm-dur: 0.6; }
-html[data-motion="smooth"] { --wm-spring: var(--wm-out); }
+html[data-motion="bouncy"] { --wm-spring: cubic-bezier(0.34, 1.56, 0.64, 1); }
 html[data-motion="playful"] { --wm-spring: cubic-bezier(0.5, 2.2, 0.4, 0.8); --wm-dist: 1.6; --wm-dur: 1.4; --wm-tilt: -4deg; }
 @keyframes wm-pop { from { opacity: 0; transform: translateY(calc(var(--wm-dist) * -12px)) scale(calc(1 - var(--wm-dist) * 0.1)) rotate(var(--wm-tilt)); } }
 @keyframes wm-fade { from { opacity: 0; backdrop-filter: blur(0); } }

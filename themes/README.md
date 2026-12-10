@@ -35,8 +35,8 @@ picker (account menu > Theme) after a rebuild. The file name is the theme id.
 - `scale`: optional interface size, 0.85 to 1.25. Default 1.
 - `shadows`: optional, `true` adds soft shadows under menus and windows,
   `"hard"` adds a solid offset shadow in the text color.
-- `motion`: optional animation style: `"subtle"`, `"smooth"`, `"bouncy"`
-  (default) or `"playful"`.
+- `motion`: optional animation style: `"subtle"`, `"smooth"` (default),
+  `"bouncy"` or `"playful"`.
 - `speed`: optional animation speed, 0.5 to 2. Default 1.
 - `border`: optional border width in px, 1 to 3. Above 1, primary buttons
   also get an outline.

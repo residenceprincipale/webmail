@@ -166,7 +166,7 @@ export function applyTheme(d: HTMLElement, t: ThemeDef | null): void {
     set("border", Math.min(t.border, 3) + "px");
   }
   if (t.gloss) d.dataset.gloss = "";
-  if (t.motion === "subtle" || t.motion === "smooth" || t.motion === "playful") d.dataset.motion = t.motion;
+  if (t.motion === "subtle" || t.motion === "bouncy" || t.motion === "playful") d.dataset.motion = t.motion;
   if (typeof t.speed === "number" && t.speed !== 1) set("speed", String(Math.min(2, Math.max(0.5, t.speed))));
   for (const k of ["bar", "sidebar", "compose"] as const) {
     const g = t[k];

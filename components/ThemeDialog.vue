@@ -284,7 +284,7 @@ function startDraft(x: ThemeDef | null, id: string) {
     scale: c?.scale ?? 1,
     shadows: c?.shadows ?? false,
     border: c?.border ?? 1,
-    motion: c?.motion ?? "bouncy",
+    motion: c?.motion ?? "smooth",
     speed: c?.speed ?? 1,
   };
 }
