@@ -1,6 +1,7 @@
 import { ImapFlow } from "imapflow";
 import type { FetchMessageObject, MessageStructureObject } from "imapflow";
 import { trackBox } from "./imap-pool";
+import { DEFAULT_FOLDERS } from "./provider";
 
 export type Mailbox = {
   path: string;
@@ -369,25 +370,53 @@ export async function deleteMailbox(client: ImapFlow, path: string): Promise<voi
 
 const TRASH_LEAF = "trash";
 
+const FOLDER_TYPES = [
+  { type: "drafts", use: "\\Drafts", aliases: ["drafts"] },
+  { type: "sent", use: "\\Sent", aliases: ["sent"] },
+  { type: "junk", use: "\\Junk", aliases: ["junk", "spam"] },
+  { type: "trash", use: "\\Trash", aliases: [TRASH_LEAF] },
+] as const;
+
+const leafOf = (p: string) => (p.split(/[./]/).pop() ?? "").toLowerCase();
+
+async function createSpecialMailbox(client: ImapFlow, name: string, use: string): Promise<void> {
+  if (client.capabilities.has("CREATE-SPECIAL-USE")) {
+    const prefix = client.namespace?.prefix ?? "";
+    const path = prefix && !name.startsWith(prefix) ? prefix + name : name;
+    const exec = (client as unknown as {
+      exec(cmd: string, attrs: unknown[]): Promise<{ next(): void }>;
+    }).exec.bind(client);
+    const created = await exec("CREATE", [
+      { type: "ATOM", value: path },
+      [{ type: "ATOM", value: "USE" }, [{ type: "ATOM", value: use }]],
+    ]).then(
+      (res) => { res.next(); return true; },
+      () => false,
+    );
+    if (created) {
+      await client.mailboxSubscribe(path);
+      return;
+    }
+  }
+  await client.mailboxCreate(name);
+}
+
 export async function ensureSpecialMailboxes(client: ImapFlow): Promise<void> {
   const boxes = await client.list();
-  const leaf = (p: string) => (p.split(/[./]/).pop() ?? "").toLowerCase();
-  const has = (use: string, ...leaves: string[]) =>
-    boxes.some((b) => b.specialUse === use || leaves.includes(leaf(b.path)));
-  const missing: string[] = [];
-  if (!has("\\Drafts", "drafts")) missing.push("Drafts");
-  if (!has("\\Sent", "sent")) missing.push("Sent");
-  if (!has("\\Junk", "spam", "junk")) missing.push("Spam");
-  if (!has("\\Trash", TRASH_LEAF)) missing.push("Trash");
-  for (const name of missing) {
-    await client.mailboxCreate(name).catch(() => undefined);
+  for (const f of FOLDER_TYPES) {
+    const name = DEFAULT_FOLDERS[f.type];
+    const existing =
+      boxes.find((b) => b.specialUse === f.use) ??
+      boxes.find((b) => b.path === name || (f.aliases as readonly string[]).includes(leafOf(b.path)));
+    if (!existing) await createSpecialMailbox(client, name, f.use).catch(() => undefined);
+    else if (existing.subscribed === false) await client.mailboxSubscribe(existing.path).catch(() => undefined);
   }
 }
 
 function findTrash(boxes: Mailbox[]): string | undefined {
   return (
     boxes.find((m) => m.specialUse === "\\Trash")?.path ??
-    boxes.find((m) => (m.path.split(/[./]/).pop() ?? "").toLowerCase() === TRASH_LEAF)?.path
+    boxes.find((m) => m.path === DEFAULT_FOLDERS.trash || leafOf(m.path) === TRASH_LEAF)?.path
   );
 }
 
@@ -395,8 +424,8 @@ export async function resolveTrashPath(client: ImapFlow, preferred?: string): Pr
   if (preferred) return preferred;
   const target = findTrash(await listMailboxes(client));
   if (target) return target;
-  await client.mailboxCreate("Trash").catch(() => undefined);
-  return findTrash(await listMailboxes(client)) ?? "Trash";
+  await createSpecialMailbox(client, DEFAULT_FOLDERS.trash, "\\Trash").catch(() => undefined);
+  return findTrash(await listMailboxes(client)) ?? DEFAULT_FOLDERS.trash;
 }
 
 function isTrash(path: string): boolean {

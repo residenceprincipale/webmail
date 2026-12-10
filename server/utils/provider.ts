@@ -16,3 +16,12 @@ export function allowedImapHosts(): string[] {
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
 }
+
+export const CREATE_DEFAULT_FOLDERS = process.env.WEBMAIL_CREATE_DEFAULT_FOLDERS !== "false";
+
+export const DEFAULT_FOLDERS = {
+  drafts: process.env.WEBMAIL_DRAFTS_MBOX || "Drafts",
+  sent: process.env.WEBMAIL_SENT_MBOX || "Sent",
+  junk: process.env.WEBMAIL_JUNK_MBOX || "Junk",
+  trash: process.env.WEBMAIL_TRASH_MBOX || "Trash",
+} as const;

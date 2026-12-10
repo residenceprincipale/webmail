@@ -11,11 +11,14 @@ import ssl
 import sys
 import threading
 import pathlib
+import os
 import signal
 
 HOST = "127.0.0.1"
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 9143
 CREDS = "imaptest@example.com:supersecret123456"
+EXTRA_CAPS = os.environ.get("FAKE_IMAP_CAPS", "")
+REJECT_USE = os.environ.get("FAKE_IMAP_REJECT_USE") == "1"
 
 B = chr(92)
 
@@ -112,7 +115,7 @@ class Handler:
         self.conn.sendall(data)
 
     def handle(self):
-        self.send("* OK [CAPABILITY IMAP4rev1 SASL-IR LOGIN-REFERRALS ID ENABLE IDLE LITERAL+ AUTH=PLAIN] fake imap ready")
+        self.send(f"* OK [CAPABILITY IMAP4rev1 SASL-IR LOGIN-REFERRALS ID ENABLE IDLE LITERAL+ AUTH=PLAIN {EXTRA_CAPS}".rstrip() + "] fake imap ready")
         while True:
             line = self.f.readline()
             if not line:
@@ -132,7 +135,7 @@ class Handler:
         rest = parts[2] if len(parts) > 2 else ""
 
         if cmd == "CAPABILITY":
-            self.send("* CAPABILITY IMAP4rev1 LOGIN-REFERRALS ID ENABLE IDLE")
+            self.send(f"* CAPABILITY IMAP4rev1 LOGIN-REFERRALS ID ENABLE IDLE {EXTRA_CAPS}".rstrip())
             self.send(f"{tag} OK CAPABILITY done")
 
         elif cmd == "AUTHENTICATE":
@@ -165,11 +168,21 @@ class Handler:
             self.send(f"{tag} NO not authenticated")
 
         elif cmd == "CREATE":
-            name = rest.strip().strip('"')
+            name, _, opts = rest.strip().partition(" ")
+            name = name.strip('"')
+            use = opts.split("(USE (", 1)[1].split(")", 1)[0] if "(USE (" in opts else ""
+            if use and REJECT_USE:
+                print("CREATE rejected", rest.strip(), file=sys.stderr, flush=True)
+                self.send(f"{tag} NO [USEATTR] special-use not allowed")
+                return
             if not any(p == name for p, _ in MAILBOXES):
-                MAILBOXES.append((name, ""))
-            print("CREATE", name, file=sys.stderr, flush=True)
+                MAILBOXES.append((name, use))
+            print("CREATE", rest.strip(), file=sys.stderr, flush=True)
             self.send(f"{tag} OK CREATE done")
+
+        elif cmd == "SUBSCRIBE":
+            print("SUBSCRIBE", rest.strip(), file=sys.stderr, flush=True)
+            self.send(f"{tag} OK SUBSCRIBE done")
 
         elif cmd == "LIST" and rest.strip() == '"" ""':
             self.send(r'* LIST (\Noselect) "." ""')
@@ -413,6 +426,8 @@ def deliver_new_mail(*_):
 
 
 def main():
+    for name in filter(None, os.environ.get("FAKE_IMAP_EXTRA_BOXES", "").split(",")):
+        MAILBOXES.append((name, ""))
     signal.signal(signal.SIGUSR1, deliver_new_mail)
     if not pathlib.Path("/tmp/imapserver.crt").exists():
         raise SystemExit("missing /tmp/imapserver.crt, run openssl first")

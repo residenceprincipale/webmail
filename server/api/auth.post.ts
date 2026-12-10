@@ -1,7 +1,7 @@
 import { encodeSession, WMSESSION_COOKIE } from "../utils/session";
 import { assertSameOrigin } from "../utils/csrf";
 import { rateLimit } from "../utils/rate-limit";
-import { DEFAULT_IMAP_HOST, allowedImapHosts } from "../utils/provider";
+import { CREATE_DEFAULT_FOLDERS, DEFAULT_IMAP_HOST, allowedImapHosts } from "../utils/provider";
 
 function validHost(host: string): boolean {
   if (!/^[a-z0-9.-]{1,253}$/i.test(host)) return false;
@@ -42,6 +42,12 @@ export default defineEventHandler(async (event) => {
   } catch (err) {
     const message = err instanceof Error ? err.message : "Connection refused";
     throw createError({ statusCode: 401, message });
+  }
+
+  if (CREATE_DEFAULT_FOLDERS) {
+    const { ensureSpecialMailboxes } = await import("../utils/mail");
+    const { withClient } = await import("../utils/imap-pool");
+    await withClient({ host, login, password }, ensureSpecialMailboxes).catch(() => undefined);
   }
 
   const token = encodeSession({ id: "", host, login, password }, remember);

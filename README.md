@@ -35,6 +35,11 @@ openssl rand -base64 32  # -> WEBMAIL_CRON_SECRET
 | `WEBMAIL_SMTP_PORT` | no | `465` | SMTP port |
 | `WEBMAIL_ALLOWED_IMAP_HOSTS` | no | empty (any) | Comma-separated login host allowlist |
 | `WEBMAIL_PASSWORD_PROVIDER` | no | `ovh` | Password-change provider; other values disable the route (501) |
+| `WEBMAIL_CREATE_DEFAULT_FOLDERS` | no | `true` | Create missing Drafts/Sent/Junk/Trash at login, flagged and subscribed (like Roundcube's `create_default_folders`) |
+| `WEBMAIL_DRAFTS_MBOX` | no | `Drafts` | Name used when creating the drafts folder |
+| `WEBMAIL_SENT_MBOX` | no | `Sent` | Name used when creating the sent folder |
+| `WEBMAIL_JUNK_MBOX` | no | `Junk` | Name used when creating the spam folder |
+| `WEBMAIL_TRASH_MBOX` | no | `Trash` | Name used when creating the trash folder |
 | `OVH_APP_KEY` / `OVH_APP_SECRET` / `OVH_CONSUMER_KEY` | only for OVH password change | — | OVH API token (see below) |
 | `OVH_API_ENDPOINT` | no | `ovh-eu` | `ovh-eu`, `ovh-ca`, or `ovh-us` |
 
